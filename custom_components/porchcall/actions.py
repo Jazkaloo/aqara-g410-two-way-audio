@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import voluptuous as vol
 
-from homeassistant.config_entries import ConfigEntry, ConfigEntryState
+from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import (
     HomeAssistant,
     ServiceCall,
@@ -26,9 +26,8 @@ def _doorbell(hass: HomeAssistant, call: ServiceCall) -> ConfigEntry:
     """Return the chosen doorbell, or the only one there is."""
     entries = [
         entry
-        for entry in hass.config_entries.async_entries(DOMAIN)
-        if entry.state is ConfigEntryState.LOADED
-        and call.data.get(ENTRY) in (None, entry.entry_id)
+        for entry in hass.config_entries.async_loaded_entries(DOMAIN)
+        if call.data.get(ENTRY) in (None, entry.entry_id)
     ]
     if len(entries) != 1:
         raise ServiceValidationError(

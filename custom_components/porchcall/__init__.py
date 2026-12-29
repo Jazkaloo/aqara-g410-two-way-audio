@@ -34,8 +34,7 @@ class DoorbellState:
     """What the entities of a doorbell share."""
 
     store: Store[dict[str, bool]]
-    # None until known: nothing was stored yet and the switch has not been restored
-    assistant_on: bool | None = None
+    assistant_on: bool
     speaking: set[asyncio.Task] = field(default_factory=set)
 
 
@@ -116,7 +115,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Prepare go2rtc and report what the user still has to do."""
     store = _store(hass, entry)
     stored = await store.async_load() or {}
-    entry.runtime_data = DoorbellState(store, stored.get("assistant_on"))
+    entry.runtime_data = DoorbellState(store, stored.get("assistant_on", True))
     entry.async_on_unload(lambda: async_stop(entry))
     await async_register(hass)
     await _async_update_go2rtc(hass)

@@ -90,23 +90,27 @@ class PorchCallCard extends HTMLElement {
     if (this.shadowRoot) this._showAssistant();
   }
 
-  /* The switch of the integration that belongs to this doorbell. */
-  _findSwitch() {
-    const states = this._hass?.states;
-    if (!states || this._c.assistant === false) return undefined;
-    const fits = (state) => state?.attributes.porchcall_stream === this._c.stream;
-    if (!fits(states[this._switch]) && !(Date.now() < this._searched + 5000)) {
-      this._searched = Date.now();
-      this._switch = Object.keys(states).find((id) => id.startsWith('switch.') && fits(states[id]));
-    }
-    return fits(states[this._switch]) ? states[this._switch] : undefined;
+  /* Does this entity of the integration belong to the doorbell of this card? */
+  _fits(id) { return this._hass?.states?.[id]?.attributes.porchcall_stream === this._c.stream; }
+
+  _find(domain) {
+    return Object.keys(this._hass?.states || {}).find((id) => id.startsWith(`${domain}.`) && this._fits(id));
   }
 
-  /* The camera of the integration for this doorbell, if it found the one with the stream. */
+  /* The switch of the assistant. Called at every change in Home Assistant, so search at most once per 5 s. */
+  _findSwitch() {
+    if (this._c.assistant === false) return undefined;
+    if (!this._fits(this._switch) && !(Date.now() < this._searched + 5000)) {
+      this._searched = Date.now();
+      this._switch = this._find('switch');
+    }
+    return this._fits(this._switch) ? this._hass.states[this._switch] : undefined;
+  }
+
+  /* The camera of the integration, if it found the one with the stream. */
   _directCamera() {
-    const states = this._hass?.states || {};
-    return Object.keys(states).find((id) => id.startsWith('camera.') && states[id].state !== 'unavailable'
-      && states[id].attributes.porchcall_stream === this._c.stream);
+    const id = this._find('camera');
+    return id && this._hass.states[id].state !== 'unavailable' ? id : undefined;
   }
 
   _showAssistant() {
@@ -464,7 +468,6 @@ class PorchCallCard extends HTMLElement {
       }, s.attempts === 1 ? 200 : 1500);
     };
     try {
-      if (!s.audio) { s.audio = new Audio(); s.audio.autoplay = true; }
       const audio = s.audio;
       /* first the direct camera of the integration, which has much less delay; if it fails the other one */
       const direct = (s.attempts || 0) % 2 === 0 && this._directCamera();

@@ -6,16 +6,14 @@ from typing import Any
 
 from homeassistant.components.switch import SwitchEntity
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import STATE_OFF
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
-from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
-from homeassistant.helpers.restore_state import RestoreEntity
 
 from .const import CONF_ASSISTANT, CONF_STREAM, DOMAIN, SIGNAL_ASSISTANT
+from .entity import PorchCallEntity
 from .speak import get_pipeline
 
 
@@ -33,23 +31,20 @@ async def async_setup_entry(
         registry.async_remove(old)
 
 
-class AssistantSwitch(SwitchEntity, RestoreEntity):
+class AssistantSwitch(PorchCallEntity, SwitchEntity):
     """Turn the assistant at the door on or off."""
 
-    _attr_has_entity_name = True
     _attr_translation_key = "assistant"
     _attr_should_poll = False
 
     def __init__(self, entry: ConfigEntry) -> None:
         """Initialize the switch."""
-        self._entry = entry
-        self._attr_unique_id = f"{entry.entry_id}_assistant"
-        self._attr_device_info = DeviceInfo(identifiers={(DOMAIN, entry.entry_id)})
+        super().__init__(entry, "assistant")
 
     @property
     def is_on(self) -> bool:
         """Return whether the assistant may speak."""
-        return bool(self._entry.runtime_data.assistant_on)
+        return self._entry.runtime_data.assistant_on
 
     @property
     def icon(self) -> str:
@@ -64,13 +59,6 @@ class AssistantSwitch(SwitchEntity, RestoreEntity):
         except HomeAssistantError:
             name = None
         return {"porchcall_stream": self._entry.data[CONF_STREAM], "assistant": name}
-
-    async def async_added_to_hass(self) -> None:
-        """Take the stored state, or the one of version 0.2.0 that did not store it."""
-        await super().async_added_to_hass()
-        if self._entry.runtime_data.assistant_on is None:
-            last = await self.async_get_last_state()
-            await self._async_set(last is None or last.state != STATE_OFF)
 
     async def async_turn_on(self, **kwargs: Any) -> None:
         """Let the assistant speak."""

@@ -1,8 +1,13 @@
 # Changelog
 
+## 0.3.2
+
+- Very soft speech is kept better: in 0.3.1 the soft start of a word could be taken for silence if you spoke very quietly
+- Simpler code, without other changes in how it works. The switch no longer reads the state of version 0.2.0
+
 ## 0.3.1
 
-- Less delay from the phone to the door. The doorbell plays everything back to back, so delay that built up once stayed for the whole call. Part of the silence between sentences is now left out, so that the doorbell can catch up. Speech is never left out. Measured with a simulated doorbell; the buffer of the doorbell itself is unknown
+- Less delay from the phone to the door. The doorbell plays everything back to back, so delay that built up once stayed for the whole call. Part of the silence between sentences is now left out, so that the doorbell can catch up. Measured with a simulated doorbell; the buffer of the doorbell itself is unknown
 - The log shows how much silence was left out
 
 ## 0.3.0

@@ -35,7 +35,7 @@ Talk with the visitor at your **Aqara Doorbell Camera Hub G410** from a Home Ass
 | Home Assistant | 2026.12.3 (Home Assistant OS) |
 | WebRTC Camera | 3.7.1 (go2rtc 1.10.0) |
 
-Checked at a real front door with the Marketplace package: a call of a minute with the Oppo in both directions, the test sound, the assistant that greets the visitor when the bell rings, its on/off button, and that it stops when somebody takes the call. The direct route for the sound of the visitor (since 0.3.0) was checked in the same way, with an iPhone and an Android phone. The shorter delay towards the door (0.3.1) has so far only been tested with a simulated doorbell.
+Checked at a real front door with the Marketplace package: a call of a minute with the Oppo in both directions, the test sound, the assistant that greets the visitor when the bell rings, its on/off button, and that it stops when somebody takes the call. The direct route for the sound of the visitor (since 0.3.0) was checked in the same way, with an iPhone and an Android phone. The shorter delay towards the door (since 0.3.1) has so far only been tested with a simulated doorbell.
 
 The Aqara G400 is said to use the same voice protocol, but we have not tested it. Reports are welcome.
 

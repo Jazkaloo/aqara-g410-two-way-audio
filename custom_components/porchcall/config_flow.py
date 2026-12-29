@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 from ipaddress import AddressValueError, IPv4Address
+from itertools import count
 from typing import Any
 
 import voluptuous as vol
@@ -82,14 +83,10 @@ class PorchCallConfigFlow(ConfigFlow, domain=DOMAIN):
         self, step_id: str, user_input: dict[str, Any] | None
     ) -> ConfigFlowResult:
         errors: dict[str, str] = {}
-        defaults: dict[str, Any] = {}
-        if step_id == "reconfigure":
-            defaults = dict(self._get_reconfigure_entry().data)
+        entry = self._get_reconfigure_entry() if step_id == "reconfigure" else None
+        defaults: dict[str, Any] = dict(entry.data) if entry else {}
         if user_input is not None:
             defaults = {**user_input, CONF_HOST: user_input[CONF_HOST].strip()}
-            entry = (
-                self._get_reconfigure_entry() if step_id == "reconfigure" else None
-            )
             others = [
                 other.data
                 for other in self._async_current_entries()
@@ -105,25 +102,19 @@ class PorchCallConfigFlow(ConfigFlow, domain=DOMAIN):
                 )
             else:
                 used = {data[CONF_STREAM] for data in others}
-                number = 1
-                stream = STREAM
-                while stream in used:
-                    number += 1
-                    stream = f"{STREAM}_{number}"
+                suffixes = ("" if n == 1 else f"_{n}" for n in count(1))
+                suffix = next(text for text in suffixes if STREAM + text not in used)
                 return self.async_create_entry(
-                    title="PorchCall" + (f" {number}" if number > 1 else ""),
-                    data={**defaults, CONF_STREAM: stream},
+                    title="PorchCall" + suffix.replace("_", " "),
+                    data={**defaults, CONF_STREAM: STREAM + suffix},
                 )
-        host = (
-            vol.Required(CONF_HOST, default=defaults[CONF_HOST])
-            if CONF_HOST in defaults
-            else vol.Required(CONF_HOST)
-        )
         return self.async_show_form(
             step_id=step_id,
             data_schema=vol.Schema(
                 {
-                    host: str,
+                    vol.Required(
+                        CONF_HOST, default=defaults.get(CONF_HOST, vol.UNDEFINED)
+                    ): str,
                     vol.Required(
                         CONF_GAIN, default=defaults.get(CONF_GAIN, DEFAULT_GAIN)
                     ): NumberSelector(

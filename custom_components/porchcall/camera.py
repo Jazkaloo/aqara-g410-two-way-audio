@@ -22,11 +22,11 @@ from homeassistant.const import CONF_HOST
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
-from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.start import async_at_started
 
-from .const import CONF_STREAM, DOMAIN
+from .const import CONF_STREAM
+from .entity import PorchCallEntity
 
 SOURCE_PLATFORMS = ("generic", "onvif")  # others may be in the cloud, do not wake those
 
@@ -40,22 +40,16 @@ async def async_setup_entry(
     async_add_entities([DirectCamera(entry)])
 
 
-class DirectCamera(Camera):
+class DirectCamera(PorchCallEntity, Camera):
     """The camera of the doorbell, without the detour."""
 
-    _attr_has_entity_name = True
     _attr_name = None
     _attr_supported_features = CameraEntityFeature.STREAM
-    _attr_should_poll = True
 
     def __init__(self, entry: ConfigEntry) -> None:
         """Initialize the camera."""
-        super().__init__()
-        self._host = entry.data[CONF_HOST]
-        self._stream_name = entry.data[CONF_STREAM]
+        super().__init__(entry, "camera")
         self._source: str | None = None
-        self._attr_unique_id = f"{entry.entry_id}_camera"
-        self._attr_device_info = DeviceInfo(identifiers={(DOMAIN, entry.entry_id)})
 
     @property
     def available(self) -> bool:
@@ -65,7 +59,7 @@ class DirectCamera(Camera):
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         """Tell the card which doorbell this is."""
-        return {"porchcall_stream": self._stream_name}
+        return {"porchcall_stream": self._entry.data[CONF_STREAM]}
 
     async def async_added_to_hass(self) -> None:
         """Look for the camera once all integrations are there."""
@@ -99,9 +93,10 @@ class DirectCamera(Camera):
 
     async def _async_address(self, entity_id: str) -> str | None:
         """Return the address of the stream if it belongs to this doorbell."""
+        host = self._entry.data[CONF_HOST]
         try:
             address = await async_get_stream_source(self.hass, entity_id)
-            return address if address and urlsplit(address).hostname == self._host else None
+            return address if address and urlsplit(address).hostname == host else None
         except (HomeAssistantError, ValueError):
             return None
 

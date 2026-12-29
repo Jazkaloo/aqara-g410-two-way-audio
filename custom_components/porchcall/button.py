@@ -10,7 +10,6 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
-from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
@@ -18,9 +17,9 @@ from .const import (
     CONF_ASSISTANT,
     CONF_GAIN,
     CONF_PHRASES,
-    DOMAIN,
     SIGNAL_ASSISTANT,
 )
+from .entity import PorchCallEntity
 from .speak import async_ask_assistant, async_play, async_say
 from .talk import LEVEL
 
@@ -47,7 +46,7 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Add the test button, one button per sentence and the assistant."""
-    buttons: list[PorchCallButton] = [TestSoundButton(entry)]
+    buttons: list[ButtonEntity] = [TestSoundButton(entry)]
     buttons += [SentenceButton(entry, text) for text in entry.options.get(CONF_PHRASES, [])]
     if entry.options.get(CONF_ASSISTANT):
         buttons.append(AssistantButton(entry))
@@ -60,24 +59,7 @@ async def async_setup_entry(
     async_add_entities(buttons)
 
 
-class PorchCallButton(ButtonEntity):
-    """Base for the buttons of a doorbell."""
-
-    _attr_has_entity_name = True
-
-    def __init__(self, entry: ConfigEntry, key: str) -> None:
-        """Initialize the button."""
-        self._entry = entry
-        self._attr_unique_id = f"{entry.entry_id}_{key}"
-        self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, entry.entry_id)},
-            name=entry.title,
-            manufacturer="Aqara",
-            model="G410",
-        )
-
-
-class TestSoundButton(PorchCallButton):
+class TestSoundButton(PorchCallEntity, ButtonEntity):
     """Play a chime through the speaker, without go2rtc or a phone."""
 
     _attr_translation_key = "test_sound"
@@ -94,7 +76,7 @@ class TestSoundButton(PorchCallButton):
         await async_play(self.hass, self._entry, sound, self._entry.data[CONF_GAIN])
 
 
-class SentenceButton(PorchCallButton):
+class SentenceButton(PorchCallEntity, ButtonEntity):
     """Speak one fixed sentence at the door."""
 
     _attr_icon = "mdi:message-text"
@@ -111,7 +93,7 @@ class SentenceButton(PorchCallButton):
         await async_say(self.hass, self._entry, self._text)
 
 
-class AssistantButton(PorchCallButton):
+class AssistantButton(PorchCallEntity, ButtonEntity):
     """Let the assistant think of something to say at the door."""
 
     _attr_translation_key = "assistant"
@@ -124,7 +106,7 @@ class AssistantButton(PorchCallButton):
     @property
     def available(self) -> bool:
         """Return whether the assistant is turned on."""
-        return bool(self._entry.runtime_data.assistant_on)
+        return self._entry.runtime_data.assistant_on
 
     async def async_added_to_hass(self) -> None:
         """Follow the switch."""

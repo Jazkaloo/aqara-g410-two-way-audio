@@ -39,7 +39,7 @@ RETRY_S = 1.0      # pause between connection attempts
 BEHIND_S = 0.20    # further behind than this: catch up by dropping old audio
 CAUGHT_UP_S = 0.04
 PAUSE_S = 0.30     # silence after which a pause in the speech has begun
-TRIM_S = 0.50      # at most this much of every pause is left out, see Pauses
+TRIM_S = 0.50      # at most this much of every pause is left out, see Pacer
 LOG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "porchcall.log")
 
 
@@ -48,7 +48,7 @@ def log(text):
         if os.path.exists(LOG) and os.path.getsize(LOG) > 200_000:
             os.replace(LOG, LOG + ".1")
         with open(LOG, "a", encoding="utf-8") as f:
-            f.write("%s [%d] %s\n" % (time.strftime("%Y-%m-%d %H:%M:%S"), os.getpid(), text))
+            f.write(f"{time.strftime('%Y-%m-%d %H:%M:%S')} [{os.getpid()}] {text}\n")
     except OSError:
         pass
 
@@ -135,7 +135,7 @@ class Session:
                 self._request(HEARTBEAT)
                 self.heartbeats += 1
                 errors = 0
-            except socket.timeout:
+            except TimeoutError:
                 errors += 1
             except OSError:
                 errors = 3
@@ -166,31 +166,52 @@ class Session:
                 s.close()
 
 
-class Pauses:
-    """Use the silence between sentences to get rid of delay.
+class Pacer:
+    """Decide which audio to leave out, so that delay does not stay for the rest of the call.
 
-    The doorbell plays everything back to back, so whatever delay it builds up itself (for example while
-    its speaker starts) stays for the whole call, and this script cannot see it. Leaving out part of a
-    pause lets the doorbell catch up. Only silence is left out, never speech.
+    The doorbell plays everything back to back. Delay from a network hiccup, or from the doorbell itself
+    while its speaker starts, would therefore never go away. Three ways to catch up:
+    - far behind: leave out audio, also speech, until it is on time again
+    - a little behind: leave out silence, also the short one between words
+    - on time, as far as we know: leave out part of each pause, because the delay of the doorbell itself
+      cannot be seen from here
     """
 
-    def __init__(self):
-        self.floor, self.quiet_s, self.trimmed_s = 300.0, 0.0, 0.0
+    def __init__(self, trim):
+        self.trim = trim   # may silence be left out?
+        self.floor, self.quiet_s, self.trimmed_s = 60.0, 0.0, 0.0
+        self.dropped_s = self.pauses_s = 0.0
+        self.restart()
 
-    def leave_out(self, levels, behind):
-        """Return True if this piece of audio may be left out."""
-        peak, length = max(levels), len(levels) / 8000.0
+    def restart(self):
+        self.clock, self.catching_up = 0.0, False   # clock: when the doorbell has played everything
+
+    def keep(self, levels, now):
+        length = len(levels) / 8000.0
+        self.clock = max(self.clock, now)
+        behind = self.clock - now
+        self.catching_up = behind > (CAUGHT_UP_S if self.catching_up else BEHIND_S)
+        if self.catching_up:
+            self.dropped_s += length
+            return False
+        if self.trim and self._silence_to_spare(max(levels), length, behind):
+            self.pauses_s += length
+            return False
+        self.clock += length
+        return True
+
+    def _silence_to_spare(self, peak, length, behind):
         self.floor = min(peak, self.floor * 1.005 + 0.1)   # background noise: quickly down, slowly up
-        if peak > min(max(200.0, self.floor * 2.5), 600.0):
+        if peak > min(max(100.0, self.floor * 1.8), 400.0):
             self.quiet_s = self.trimmed_s = 0.0
             return False
         self.quiet_s += length
-        if behind > CAUGHT_UP_S and self.quiet_s > 0.06:
-            return True
-        if self.quiet_s > PAUSE_S and self.trimmed_s < TRIM_S:
-            self.trimmed_s += length
-            return True
-        return False
+        if behind > CAUGHT_UP_S:
+            return self.quiet_s > 0.06
+        if self.quiet_s <= PAUSE_S or self.trimmed_s >= TRIM_S:
+            return False
+        self.trimmed_s += length
+        return True
 
 
 class Finished(Exception):
@@ -223,14 +244,14 @@ def main():
         ip = ipaddress.IPv4Address(sys.argv[1])
         gain = float(sys.argv[2]) if len(sys.argv) > 2 else 4.0
     except ValueError as err:
-        sys.exit("Invalid argument: %s" % err)
+        sys.exit(f"Invalid argument: {err}")
     if not ip.is_private or not 0.1 <= gain <= 10:
         sys.exit("Give a private IPv4 address and a gain between 0.1 and 10")
     ip = str(ip)
     announce = len(sys.argv) > 3 and sys.argv[3] == "announce"
     lock = None   # keeps the file open, and with that the lock, until this script ends
     try:
-        lock = open(os.path.join(os.path.dirname(LOG), "talk-%s.lock" % ip), "a+")
+        lock = open(os.path.join(os.path.dirname(LOG), f"talk-{ip}.lock"), "a+")
         fcntl.flock(lock, (fcntl.LOCK_EX if announce else fcntl.LOCK_SH) | fcntl.LOCK_NB)
         if announce:
             lock.truncate(0)
@@ -253,7 +274,7 @@ def main():
     ff = subprocess.Popen(
         ["ffmpeg", "-hide_banner", "-loglevel", "error", "-fflags", "nobuffer", "-flags", "low_delay",
          "-probesize", "32", "-analyzeduration", "0", "-f", "alaw", "-ar", "8000", "-ac", "1", "-i", "pipe:0",
-         "-af", "highpass=f=120,volume=%.2f,alimiter=limit=0.7:level=disabled" % gain,
+         "-af", f"highpass=f=120,volume={gain:.2f},alimiter=limit=0.7:level=disabled",
          "-c:a", "aac", "-profile:a", "aac_low", "-b:a", "32k", "-ar", "16000", "-ac", "1",
          "-flush_packets", "1", "-f", "adts", "pipe:1"],
         stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, bufsize=0,
@@ -286,8 +307,7 @@ def main():
     reader.start()
     started, next_try, reason = time.monotonic(), 0.0, "microphone off"
     interrupted = False
-    clock, catching_up, dropped = 0.0, False, 0
-    pauses, trimmed = Pauses(), 0
+    pacer = Pacer(trim=not announce)
 
     def close_session():
         session, st["session"] = st["session"], None
@@ -321,29 +341,16 @@ def main():
                     # audio that arrived while opening is already too old
                     while data and select.select([0], [], [], 0)[0]:
                         data = os.read(0, 4096)
-                        dropped += len(data)
-                    clock, catching_up = 0.0, False
+                        pacer.dropped_s += len(data) / 8000.0
+                    pacer.restart()
                     continue
                 except OSError as err:
                     next_try = time.monotonic() + RETRY_S
-                    log("no voice session: %s" % err)
+                    log(f"no voice session: {err}")
                     continue
-            # The doorbell plays everything back to back. A burst after a network hiccup would
-            # otherwise stay as extra delay for the rest of the call.
-            now = time.monotonic()
-            clock = max(clock, now)
-            if clock - now > BEHIND_S:
-                catching_up = True
-            elif clock - now <= CAUGHT_UP_S:
-                catching_up = False
-            if catching_up:
-                dropped += len(data)
-                continue
             levels = [LEVEL[b] for b in data]
-            if not announce and pauses.leave_out(levels, clock - now):
-                trimmed += len(data)
+            if not pacer.keep(levels, time.monotonic()):
                 continue
-            clock += len(data) / 8000.0
             st["bytes"] += len(data)
             st["peak"] = max(st["peak"], max(levels))
             st["sum"] += sum(levels)
@@ -352,7 +359,7 @@ def main():
         reason = str(e)
         interrupted = announce
     except OSError as e:
-        reason = "error: %s" % e
+        reason = f"error: {e}"
     finally:
         signal.signal(signal.SIGTERM, signal.SIG_IGN)
         if interrupted:
@@ -367,10 +374,10 @@ def main():
             reader.join(timeout=1)
             time.sleep(0.2)
             close_session()
-        log("done (%s): %.1f s audio, %.1f s dropped to catch up, %.1f s of pauses left out, %d frames, peak %d %%, mean %.1f %%, "
-            "%d refused, %d heartbeats answered"
-            % (reason, st["bytes"] / 8000.0, dropped / 8000.0, trimmed / 8000.0, st["frames"], st["peak"] * 100 // 32256,
-               st["sum"] * 100 / max(st["bytes"], 1) / 32256, st["refused"], st["heartbeats"]))
+        log(f"done ({reason}): {st['bytes'] / 8000:.1f} s audio, {pacer.dropped_s:.1f} s dropped to catch up, "
+            f"{pacer.pauses_s:.1f} s of pauses left out, {st['frames']} frames, peak {st['peak'] * 100 // 32256} %, "
+            f"mean {st['sum'] * 100 / max(st['bytes'], 1) / 32256:.1f} %, {st['refused']} refused, "
+            f"{st['heartbeats']} heartbeats answered")
     if interrupted:
         sys.exit(4)
     if announce and not st["frames"]:
