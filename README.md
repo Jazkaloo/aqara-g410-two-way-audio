@@ -34,7 +34,7 @@ Talk with the visitor at your **Aqara Doorbell Camera Hub G410** from a Home Ass
 | Home Assistant | 2026.12.3 (Home Assistant OS) |
 | WebRTC Camera | 3.7.1 (go2rtc 1.10.0) |
 
-What we have checked at a real front door so far: the test sound, the assistant that greets the visitor when the bell rings, and its on/off button. Calls worked well on these phones when the script and the card were still installed by hand. In the first call with the Marketplace package the visitor could not be heard on the Oppo. Version 0.1.2 contains a fix for that, which still has to be confirmed in a real call.
+What we have checked at a real front door so far: the test sound, the assistant that greets the visitor when the bell rings, and its on/off button. Calls worked well on these phones when the script and the card were still installed by hand. In the first calls with the Marketplace package the visitor could not be heard on the Oppo, because the phone refused to start the sound. We reproduced that and fixed it in version 0.2.4. The fix still has to be confirmed in a real call.
 
 The Aqara G400 is said to use the same voice protocol, but we have not tested it. Reports are welcome.
 
@@ -132,7 +132,7 @@ The card uses the STUN and TURN servers that Home Assistant offers. With a TURN 
 - **"Doorbell not reachable":** open Repairs, check the address, and restart Home Assistant.
 - **You do not hear the visitor:** the button shows the reason in brackets. Check that the doorbell is on wired power. Check that the camera has sound in Home Assistant. On Android, turn up the volume during the call, because calls have their own volume, and check that the sound does not go to a Bluetooth device. With `show_level: true` the card shows whether sound of the visitor arrives.
 - **The assistant says nothing:** check that its button on the card is on, and try the button *Let the assistant speak*. It greets visitors by itself only if you made an automation for it.
-- **Log:** `custom_components/porchcall/porchcall.log` contains times and levels, never audio. After each call the phone adds a line that tells how much sound of the visitor it received and how loud that was. *Download diagnostics* on the integration page includes the last lines, without the address of the doorbell.
+- **Log:** `custom_components/porchcall/porchcall.log` contains times and levels, never audio. After each call the phone adds a line that tells how much sound of the visitor it received, how loud that was and what went wrong, if anything. *Download diagnostics* on the integration page includes the last lines, without the address of the doorbell.
 
 ## Limitations
 

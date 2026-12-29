@@ -106,6 +106,9 @@
     },
     "choose_doorbell": {
       "message": "Kies welke deurbel moet spreken."
+    },
+    "choose_assistant": {
+      "message": "Kies eerst een assistent in de instellingen van PorchCall."
     }
   },
   "issues": {

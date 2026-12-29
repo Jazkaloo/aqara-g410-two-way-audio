@@ -311,6 +311,7 @@ class PorchCallCard extends HTMLElement {
   /* iPhones ignore the volume set by a web page, so there the sound is muted during the echo. */
   _volume(s, target) {
     const a = s.audio;
+    if (s.speaker) { s.speaker.gain.setTargetAtTime(target, s.ctx.currentTime, 0.02); return; }
     if (s.canSetVolume === undefined) { a.volume = 0.5; s.canSetVolume = a.volume === 0.5; a.volume = 1; s.volumeNow = 1; }
     if (!s.canSetVolume) { if (a.muted !== target < 1) a.muted = target < 1; return; }
     if (s.volumeNow === target) return;
@@ -326,6 +327,11 @@ class PorchCallCard extends HTMLElement {
     }
     const s = (this._session = { pending: [], begin: performance.now(), stat: { n: 0, sum: 0, peak: 0, down: 0 } });
     this._echo = null;   // every call has its own delay
+    /* Phones only allow sound to start within a few seconds after a tap, and the camera can be slower
+     * than that. Starting the still empty player now, in the tap itself, keeps the permission. */
+    s.audio = new Audio();
+    s.audio.autoplay = true;
+    s.audio.play().catch(() => {});
     /* the assistant has to be quiet right away */
     this._hass?.callWS({ type: 'porchcall/call', stream: this._c.stream })?.catch?.(() => {});
     const active = () => this._session === s;
@@ -408,6 +414,24 @@ class PorchCallCard extends HTMLElement {
     }
   }
 
+  /* Short text of a problem, without addresses or passwords. */
+  _brief(reason) {
+    return String(reason?.message || reason).replace(/\w+:\/\/\S+|\d+(\.\d+){3}(:\d+)?/g, '…').slice(0, 60);
+  }
+
+  /* The phone refuses to play. Reconnecting does not help then, but the audio context that was started
+   * in the tap may still make sound. The player has to keep running for that, muted. */
+  _playAnyway(s, problem, tell) {
+    console.warn('porchcall-card: playing', problem);
+    s.reason = this._brief(problem);
+    if (s.ctx?.state !== 'running') { s.refused = true; tell(`${this._t('deaf')} (${s.reason})`); return; }
+    s.speaker?.disconnect();
+    s.speaker = s.ctx.createGain();
+    s.ctx.createMediaStreamSource(s.audio.srcObject).connect(s.speaker).connect(s.ctx.destination);
+    s.audio.muted = true;
+    s.audio.play().catch(() => {});
+  }
+
   /* Sound of the visitor, through the camera entity Home Assistant already has (so no extra password).
    * If it drops, the card reconnects by itself; talking continues in the meantime. */
   async _listen(s, iceServers) {
@@ -423,7 +447,8 @@ class PorchCallCard extends HTMLElement {
       s.pc2 = null;
       cleanup();
       s.attempts = (s.attempts || 0) + 1;
-      const brief = String(reason?.message || reason).slice(0, 60);
+      const brief = this._brief(reason);
+      s.reason = brief;
       if (s.attempts > 6) { tell(`${this._t('deaf')} (${brief})`); return; }
       tell(`${this._t('restoring')} (${brief})`);
       s.retryTimer = setTimeout(async () => {
@@ -442,8 +467,10 @@ class PorchCallCard extends HTMLElement {
       const addCandidate = (c) => pc.addIceCandidate(c).catch((e) => console.warn('porchcall-card: candidate', e));
       pc.addTransceiver('audio', { direction: 'recvonly' });
       pc.ontrack = (e) => {
+        s.refused = false;
+        if (s.speaker) { s.speaker.disconnect(); s.speaker = null; audio.muted = false; }
         audio.srcObject = e.streams[0] || new MediaStream([e.track]);
-        audio.play().catch((f) => f?.name !== 'AbortError' && retry(f));
+        audio.play().catch((f) => active() && f?.name !== 'AbortError' && this._playAnyway(s, f, tell));
         s.attachVisitor?.(audio.srcObject);
       };
       pc.onicecandidate = (e) => { if (e.candidate) { const c = e.candidate.toJSON(); if (id) send(c); else outgoing.push(c); } };
@@ -461,7 +488,8 @@ class PorchCallCard extends HTMLElement {
         if (total > bytes) {
           s.received = (s.received || 0) + total - bytes;
           bytes = total; lastData = performance.now();
-          if (s.notice) { tell(''); }
+          s.firstSound = s.firstSound || lastData - s.begin;
+          if (s.notice && !s.refused) { tell(''); }
           if (total > 40000) s.attempts = 0;
         } else if (performance.now() - lastData > 4000) retry(bytes ? 'no more sound' : 'no sound received');
       }, 1000);
@@ -504,6 +532,8 @@ class PorchCallCard extends HTMLElement {
       reconnects: s.attempts || 0,
       playing: !!a && !a.paused && !!a.srcObject,
       damping: !!s.damperTimer,
+      first_sound_ms: Math.round(s.firstSound || 0),
+      reason: s.reason || '',
     }).catch(() => {});
   }
 

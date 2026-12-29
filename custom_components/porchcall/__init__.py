@@ -70,6 +70,8 @@ NUMBER = vol.All(vol.Coerce(float), vol.Range(min=0, max=1_000_000))
         vol.Required("reconnects"): NUMBER,
         vol.Required("playing"): bool,
         vol.Required("damping"): bool,
+        vol.Optional("first_sound_ms", default=0): NUMBER,
+        vol.Optional("reason", default=""): vol.All(str, vol.Length(max=80)),
     }
 )
 @callback
@@ -84,7 +86,9 @@ def ws_report(
         "phone (%(phone)s): %(seconds)d s, visitor %(received_kb)d kB received, "
         "level mean %(visitor_mean).1f %%, peak %(visitor_peak).1f %%, "
         "turned down %(turned_down).0f %% of the time, echo %(echo_ms)d ms, "
-        "%(reconnects)d reconnects, playing %(playing)s, damping %(damping)s" % msg,
+        "%(reconnects)d reconnects, playing %(playing)s, damping %(damping)s, "
+        "first sound after %(first_sound_ms)d ms, last problem: %(reason)s"
+        % {**msg, "reason": " ".join(msg["reason"].split()) or "none"},
     )
     connection.send_result(msg["id"])
 

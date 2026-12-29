@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.4
+
+- Fixed: you did not hear the visitor on a phone that only allows sound to start shortly after a tap (seen on an Oppo). If the camera needed more than a few seconds to start, the phone refused the sound for the whole call
+- The message that you cannot hear the visitor stays visible as long as that is the case
+- `porchcall.ask_assistant` says so when no assistant is chosen, instead of doing nothing
+- The log shows why listening failed and how long it took before there was sound
+
 ## 0.2.3
 
 - A call always goes first: the assistant stops talking, or thinking, as soon as somebody taps the talk button

@@ -213,6 +213,8 @@ async def _async_ask_assistant(
     instructions: str | None,
     context: Context | None,
 ) -> str | None:
+    if not entry.options.get(CONF_ASSISTANT):
+        raise _error("choose_assistant")
     if not entry.runtime_data.assistant_on:
         return None
     try:
