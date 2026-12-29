@@ -2,6 +2,8 @@
 
 ## 0.3.2
 
+First official release. Checked with a real doorbell.
+
 - Very soft speech is kept better: in 0.3.1 the soft start of a word could be taken for silence if you spoke very quietly
 - Simpler code, without other changes in how it works. The switch no longer reads the state of version 0.2.0
 

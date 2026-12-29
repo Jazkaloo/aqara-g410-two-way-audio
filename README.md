@@ -9,7 +9,7 @@
 
 Talk with the visitor at your **Aqara Doorbell Camera Hub G410** from a Home Assistant dashboard. You hear the visitor and the visitor hears you, **at the same time**. No push-to-talk and no Aqara cloud. Your own Home Assistant assistant can greet the visitor until you take the call.
 
-> **Status: early version.** It works for us, tested on one G410. Use it at your own risk. This project is not affiliated with or endorsed by Aqara.
+> **Status: first release.** It works well for us, but has only been tested on one G410. Use it at your own risk. This project is not affiliated with or endorsed by Aqara.
 
 > **Wired power is required.** PorchCall does not work when the G410 runs on batteries, because the doorbell then has no RTSP stream.
 
@@ -20,10 +20,10 @@ Talk with the visitor at your **Aqara Doorbell Camera Hub G410** from a Home Ass
 - Works away from home too, if Home Assistant has a TURN server (see below).
 - An **assistant at the door**: your Home Assistant assistant greets the visitor, or speaks sentences you wrote yourself. You turn it on and off on the card, and it stops talking as soon as you take the call.
 - A **test sound** button, so you can check the speaker without a phone.
-- **Little delay**: the sound of the visitor takes a direct route, see below.
+- **Little delay** in both directions, see [Delay](#delay).
 - Speaks 43 European languages and variants.
 - Reconnects the sound of the visitor by itself when it drops.
-- Drops old audio after a network hiccup, so your voice does not stay behind for the rest of the call.
+- Catches up after a network hiccup, so your voice does not stay behind for the rest of the call.
 
 ## Tested with
 
@@ -35,7 +35,13 @@ Talk with the visitor at your **Aqara Doorbell Camera Hub G410** from a Home Ass
 | Home Assistant | 2026.12.3 (Home Assistant OS) |
 | WebRTC Camera | 3.7.1 (go2rtc 1.10.0) |
 
-Checked at a real front door with the Marketplace package: a call of a minute with the Oppo in both directions, the test sound, the assistant that greets the visitor when the bell rings, its on/off button, and that it stops when somebody takes the call. The direct route for the sound of the visitor (since 0.3.0) was checked in the same way, with an iPhone and an Android phone. The shorter delay towards the door (since 0.3.1) has so far only been tested with a simulated doorbell.
+Checked at a real front door with the Marketplace package:
+
+- calls in both directions with the iPhone and the Oppo
+- the direct route for the sound of the visitor, with both phones
+- the shorter delay towards the door, with the iPhone: clear on both sides, no clicks, little delay
+- the test sound
+- the assistant: it greets the visitor when the bell rings, its on/off button works, and it stops when somebody takes the call
 
 The Aqara G400 is said to use the same voice protocol, but we have not tested it. Reports are welcome.
 
@@ -129,7 +135,7 @@ Home Assistant sends a *Generic Camera* through FFmpeg first. In our test setup 
 - The card uses it automatically. If it does not work, the card switches to the `camera` you chose.
 - Use this entity for the video on your dashboard as well. The picture then takes the same direct route, and the doorbell has to send only one stream.
 
-The other way, from the phone to the door, takes about 0.25 seconds in our test setup, most of it for the AAC audio the doorbell requires. The doorbell adds a delay of its own that we cannot measure. It plays everything back to back, so PorchCall leaves out part of the silence between your sentences to let it catch up.
+The other way, from the phone to the door, takes about 0.25 seconds in our test setup, most of it for the AAC audio the doorbell requires. The doorbell adds a delay of its own that we cannot measure. It plays everything back to back, so PorchCall leaves out part of the silence between your sentences to let it catch up. A small delay remains.
 
 ## Away from home
 
@@ -149,6 +155,7 @@ The card uses the STUN and TURN servers that Home Assistant offers. With a TURN 
 
 - One call at a time for each doorbell.
 - The assistant only speaks. It does not hold a conversation with the visitor.
+- A small delay towards the door remains, see [Delay](#delay).
 - Telephone quality: the microphone goes to the doorbell as 8 kHz audio.
 - An iPhone does not let a web page change the volume, so the sound of the visitor is muted briefly while your own echo comes back.
 - Does not work on batteries. If the wired power fails and the doorbell switches to its batteries, PorchCall stops working until the power is back.
