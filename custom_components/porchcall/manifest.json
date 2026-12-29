@@ -1,6 +1,9 @@
 {
   "domain": "porchcall",
   "name": "PorchCall",
+  "categories": [
+    "security_safety.doorbells_intercoms"
+  ],
   "codeowners": [
     "@Jazkaloo"
   ],
