@@ -30,7 +30,7 @@ Talk with the visitor at your **Aqara Doorbell Camera Hub G410** from a Home Ass
 | | |
 |---|---|
 | Doorbell | Aqara G410 on mains power |
-| Phones | iPhone 17 with iOS 27, Oppo with ColorOS 15 |
+| Phones | iPhone 17 with iOS 27, Oppo with ColorOS 17 |
 | Networks | home Wi-Fi and mobile internet |
 | Home Assistant | 2026.12.3 (Home Assistant OS) |
 | WebRTC Camera | 3.7.1 (go2rtc 1.10.0) |
