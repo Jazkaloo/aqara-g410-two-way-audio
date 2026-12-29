@@ -139,6 +139,10 @@ Please never post your RTSP password or a stream address that contains it.
 
 The people and projects named above do not endorse or support this project.
 
+## Changes
+
+See [CHANGELOG.md](CHANGELOG.md).
+
 ## License
 
 MIT, see [LICENSE](LICENSE).
