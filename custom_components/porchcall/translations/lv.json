@@ -31,16 +31,48 @@
       "reconfigure_successful": "Saglabāts. Restartējiet Home Assistant, lai izmantotu jaunos iestatījumus."
     }
   },
+  "options": {
+    "step": {
+      "init": {
+        "description": "**BRĪDINĀJUMS: asistents nekad nedrīkst teikt, ka neviena nav mājās, ka esat prom vai kad atgriezīsieties. Tā zaglis zinātu, kad nākt. PorchCall dod asistentam šo noteikumu un bloķē ierastus formulējumus, taču tā nav garantija. Fiksēti teikumi ir drošākā izvēle.**",
+        "data": {
+          "assistant": "Asistents (balss un MI)",
+          "phrases": "Fiksēti teikumi (katram sava poga)",
+          "instructions": "Uzdevums asistentam"
+        }
+      }
+    },
+    "error": {
+      "not_home": "Teikums nekad nedrīkst teikt, ka neviena nav mājās. Mainiet tekstu."
+    }
+  },
   "entity": {
     "button": {
       "test_sound": {
         "name": "Testa skaņa"
+      },
+      "assistant": {
+        "name": "Ļaut asistentam runāt"
+      }
+    },
+    "switch": {
+      "assistant": {
+        "name": "Asistents pie durvīm"
       }
     }
   },
   "exceptions": {
     "cannot_connect": {
       "message": "Durvju zvans neatbild. Pārbaudiet adresi un vai durvju zvans ir pieslēgts elektrotīklam."
+    },
+    "not_home": {
+      "message": "Teikums nekad nedrīkst teikt, ka neviena nav mājās. Mainiet tekstu."
+    },
+    "not_spoken": {
+      "message": "Durvju zvans neatskaņoja skaņu. Varbūt kāds jau runā."
+    },
+    "assistant_failed": {
+      "message": "Asistents nesniedza izmantojamu atbildi."
     }
   },
   "issues": {

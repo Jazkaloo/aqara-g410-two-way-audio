@@ -31,16 +31,48 @@
       "reconfigure_successful": "Uloženo. Pro použití nového nastavení restartujte Home Assistant."
     }
   },
+  "options": {
+    "step": {
+      "init": {
+        "description": "**VAROVÁNÍ: asistent nesmí nikdy říct, že nikdo není doma, že jste pryč nebo kdy se vrátíte. Zloděj by pak věděl, kdy přijít. PorchCall dává asistentovi toto pravidlo a blokuje běžné formulace, ale není to záruka. Pevné věty jsou nejbezpečnější volba.**",
+        "data": {
+          "assistant": "Asistent (hlas a AI)",
+          "phrases": "Pevné věty (každá má vlastní tlačítko)",
+          "instructions": "Úkol pro asistenta"
+        }
+      }
+    },
+    "error": {
+      "not_home": "Věta nesmí nikdy říkat, že nikdo není doma. Změňte text."
+    }
+  },
   "entity": {
     "button": {
       "test_sound": {
         "name": "Zkušební zvuk"
+      },
+      "assistant": {
+        "name": "Nechat mluvit asistenta"
+      }
+    },
+    "switch": {
+      "assistant": {
+        "name": "Asistent u dveří"
       }
     }
   },
   "exceptions": {
     "cannot_connect": {
       "message": "Zvonek neodpovídá. Zkontrolujte adresu a zda je zvonek připojen k elektrické síti."
+    },
+    "not_home": {
+      "message": "Věta nesmí nikdy říkat, že nikdo není doma. Změňte text."
+    },
+    "not_spoken": {
+      "message": "Zvonek zvuk nepřehrál. Možná už někdo mluví."
+    },
+    "assistant_failed": {
+      "message": "Asistent nedal použitelnou odpověď."
     }
   },
   "issues": {

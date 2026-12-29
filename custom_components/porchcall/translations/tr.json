@@ -31,16 +31,48 @@
       "reconfigure_successful": "Kaydedildi. Yeni ayarları kullanmak için Home Assistant'ı yeniden başlatın."
     }
   },
+  "options": {
+    "step": {
+      "init": {
+        "description": "**UYARI: asistan asla evde kimsenin olmadığını, dışarıda olduğunuzu veya ne zaman döneceğinizi söylememelidir. Yoksa bir hırsız ne zaman geleceğini bilir. PorchCall asistana bu kuralı verir ve yaygın ifadeleri engeller, ancak bu bir garanti değildir. Sabit cümleler en güvenli seçimdir.**",
+        "data": {
+          "assistant": "Asistan (ses ve yapay zekâ)",
+          "phrases": "Sabit cümleler (her birinin kendi düğmesi olur)",
+          "instructions": "Asistanın görevi"
+        }
+      }
+    },
+    "error": {
+      "not_home": "Bir cümle asla evde kimsenin olmadığını söylememelidir. Metni değiştirin."
+    }
+  },
   "entity": {
     "button": {
       "test_sound": {
         "name": "Test sesi"
+      },
+      "assistant": {
+        "name": "Asistan konuşsun"
+      }
+    },
+    "switch": {
+      "assistant": {
+        "name": "Kapıdaki asistan"
       }
     }
   },
   "exceptions": {
     "cannot_connect": {
       "message": "Kapı zili yanıt vermiyor. Adresi ve kapı zilinin elektriğe bağlı olduğunu kontrol edin."
+    },
+    "not_home": {
+      "message": "Bir cümle asla evde kimsenin olmadığını söylememelidir. Metni değiştirin."
+    },
+    "not_spoken": {
+      "message": "Kapı zili sesi çalmadı. Belki biri zaten konuşuyor."
+    },
+    "assistant_failed": {
+      "message": "Asistan kullanılabilir bir yanıt vermedi."
     }
   },
   "issues": {

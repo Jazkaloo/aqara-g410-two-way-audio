@@ -31,16 +31,48 @@
       "reconfigure_successful": "Gespeichert. Starte Home Assistant neu, um die neuen Einstellungen zu verwenden."
     }
   },
+  "options": {
+    "step": {
+      "init": {
+        "description": "**WARNUNG: Der Assistent darf niemals sagen, dass niemand zu Hause ist, dass du weg bist oder wann du zurückkommst. Sonst weiß ein Einbrecher, wann er kommen kann. PorchCall gibt dem Assistenten diese Regel mit und blockiert gängige Formulierungen, aber das ist keine Garantie. Feste Sätze sind die sicherste Wahl.**",
+        "data": {
+          "assistant": "Assistent (Stimme und KI)",
+          "phrases": "Feste Sätze (jeder bekommt eine eigene Taste)",
+          "instructions": "Auftrag für den Assistenten"
+        }
+      }
+    },
+    "error": {
+      "not_home": "Ein Satz darf niemals sagen, dass niemand zu Hause ist. Ändere den Text."
+    }
+  },
   "entity": {
     "button": {
       "test_sound": {
         "name": "Testton"
+      },
+      "assistant": {
+        "name": "Assistenten sprechen lassen"
+      }
+    },
+    "switch": {
+      "assistant": {
+        "name": "Assistent an der Tür"
       }
     }
   },
   "exceptions": {
     "cannot_connect": {
       "message": "Die Türklingel antwortet nicht. Prüfe die Adresse und ob die Türklingel am Stromnetz hängt."
+    },
+    "not_home": {
+      "message": "Ein Satz darf niemals sagen, dass niemand zu Hause ist. Ändere den Text."
+    },
+    "not_spoken": {
+      "message": "Die Türklingel hat den Ton nicht abgespielt. Vielleicht spricht schon jemand."
+    },
+    "assistant_failed": {
+      "message": "Der Assistent gab keine brauchbare Antwort."
     }
   },
   "issues": {

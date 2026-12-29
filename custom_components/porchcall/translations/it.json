@@ -31,16 +31,48 @@
       "reconfigure_successful": "Salvato. Riavvia Home Assistant per usare le nuove impostazioni."
     }
   },
+  "options": {
+    "step": {
+      "init": {
+        "description": "**ATTENZIONE: l'assistente non deve mai dire che non c'è nessuno in casa, che sei via o quando torni. Un ladro saprebbe così quando venire. PorchCall dà questa regola all'assistente e blocca le espressioni più comuni, ma non è una garanzia. Le frasi fisse sono la scelta più sicura.**",
+        "data": {
+          "assistant": "Assistente (voce e IA)",
+          "phrases": "Frasi fisse (ognuna ha il suo pulsante)",
+          "instructions": "Compito per l'assistente"
+        }
+      }
+    },
+    "error": {
+      "not_home": "Una frase non deve mai dire che non c'è nessuno in casa. Modifica il testo."
+    }
+  },
   "entity": {
     "button": {
       "test_sound": {
         "name": "Suono di prova"
+      },
+      "assistant": {
+        "name": "Fai parlare l'assistente"
+      }
+    },
+    "switch": {
+      "assistant": {
+        "name": "Assistente alla porta"
       }
     }
   },
   "exceptions": {
     "cannot_connect": {
       "message": "Il campanello non risponde. Controlla l'indirizzo e che il campanello sia alimentato dalla rete elettrica."
+    },
+    "not_home": {
+      "message": "Una frase non deve mai dire che non c'è nessuno in casa. Modifica il testo."
+    },
+    "not_spoken": {
+      "message": "Il campanello non ha riprodotto l'audio. Forse qualcuno sta già parlando."
+    },
+    "assistant_failed": {
+      "message": "L'assistente non ha dato una risposta utilizzabile."
     }
   },
   "issues": {

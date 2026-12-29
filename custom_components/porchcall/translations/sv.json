@@ -31,16 +31,48 @@
       "reconfigure_successful": "Sparat. Starta om Home Assistant för att använda de nya inställningarna."
     }
   },
+  "options": {
+    "step": {
+      "init": {
+        "description": "**VARNING: Assistenten får aldrig säga att ingen är hemma, att du är borta eller när du kommer tillbaka. Då vet en inbrottstjuv när han kan komma. PorchCall ger assistenten denna regel och blockerar vanliga formuleringar, men det är ingen garanti. Fasta meningar är det säkraste valet.**",
+        "data": {
+          "assistant": "Assistent (röst och AI)",
+          "phrases": "Fasta meningar (var och en får en egen knapp)",
+          "instructions": "Uppgift till assistenten"
+        }
+      }
+    },
+    "error": {
+      "not_home": "En mening får aldrig säga att ingen är hemma. Ändra texten."
+    }
+  },
   "entity": {
     "button": {
       "test_sound": {
         "name": "Testljud"
+      },
+      "assistant": {
+        "name": "Låt assistenten tala"
+      }
+    },
+    "switch": {
+      "assistant": {
+        "name": "Assistent vid dörren"
       }
     }
   },
   "exceptions": {
     "cannot_connect": {
       "message": "Dörrklockan svarar inte. Kontrollera adressen och att dörrklockan är ansluten till elnätet."
+    },
+    "not_home": {
+      "message": "En mening får aldrig säga att ingen är hemma. Ändra texten."
+    },
+    "not_spoken": {
+      "message": "Dörrklockan spelade inte upp ljudet. Kanske pratar någon redan."
+    },
+    "assistant_failed": {
+      "message": "Assistenten gav inget användbart svar."
     }
   },
   "issues": {

@@ -31,16 +31,48 @@
       "reconfigure_successful": "Gespäichert. Start Home Assistant nei, fir déi nei Astellungen ze benotzen."
     }
   },
+  "options": {
+    "step": {
+      "init": {
+        "description": "**WARNUNG: Den Assistent däerf ni soen, datt keen doheem ass, datt s du fort bass oder wéini s du zréckkënns. Soss weess en Abriecher, wéini e ka kommen. PorchCall gëtt dem Assistent dës Reegel mat a blockéiert bekannt Formuléierungen, mee dat ass keng Garantie. Fest Sätz sinn déi sécherst Wiel.**",
+        "data": {
+          "assistant": "Assistent (Stëmm an KI)",
+          "phrases": "Fest Sätz (all Saz kritt en eegene Knäppchen)",
+          "instructions": "Optrag fir den Assistent"
+        }
+      }
+    },
+    "error": {
+      "not_home": "E Saz däerf ni soen, datt keen doheem ass. Änner den Text."
+    }
+  },
   "entity": {
     "button": {
       "test_sound": {
         "name": "Testtoun"
+      },
+      "assistant": {
+        "name": "Den Assistent schwätze loossen"
+      }
+    },
+    "switch": {
+      "assistant": {
+        "name": "Assistent un der Dier"
       }
     }
   },
   "exceptions": {
     "cannot_connect": {
       "message": "D'Dierschell äntwert net. Kontrolléier d'Adress an ob d'Dierschell um Stroumnetz ass."
+    },
+    "not_home": {
+      "message": "E Saz däerf ni soen, datt keen doheem ass. Änner den Text."
+    },
+    "not_spoken": {
+      "message": "D'Dierklack huet den Toun net ofgespillt. Vläicht schwätzt schonn een."
+    },
+    "assistant_failed": {
+      "message": "Den Assistent huet keng brauchbar Äntwert ginn."
     }
   },
   "issues": {

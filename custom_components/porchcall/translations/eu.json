@@ -31,16 +31,48 @@
       "reconfigure_successful": "Gordeta. Berrabiarazi Home Assistant ezarpen berriak erabiltzeko."
     }
   },
+  "options": {
+    "step": {
+      "init": {
+        "description": "**KONTUZ: laguntzaileak ez du inoiz esan behar etxean inor ez dagoenik, kanpoan zaudenik edo noiz itzuliko zaren. Horrela lapur batek jakingo luke noiz etorri. PorchCall-ek arau hau ematen dio laguntzaileari eta ohiko esaldiak blokeatzen ditu, baina hori ez da bermea. Esaldi finkoak dira aukerarik seguruena.**",
+        "data": {
+          "assistant": "Laguntzailea (ahotsa eta AA)",
+          "phrases": "Esaldi finkoak (bakoitzak bere botoia du)",
+          "instructions": "Laguntzailearen zeregina"
+        }
+      }
+    },
+    "error": {
+      "not_home": "Esaldi batek ez du inoiz esan behar etxean inor ez dagoela. Aldatu testua."
+    }
+  },
   "entity": {
     "button": {
       "test_sound": {
         "name": "Probako soinua"
+      },
+      "assistant": {
+        "name": "Laguntzaileari hitz egiten utzi"
+      }
+    },
+    "switch": {
+      "assistant": {
+        "name": "Laguntzailea atean"
       }
     }
   },
   "exceptions": {
     "cannot_connect": {
       "message": "Txirrinak ez du erantzuten. Egiaztatu helbidea eta txirrina korronte elektrikora konektatuta dagoela."
+    },
+    "not_home": {
+      "message": "Esaldi batek ez du inoiz esan behar etxean inor ez dagoela. Aldatu testua."
+    },
+    "not_spoken": {
+      "message": "Txirrinak ez du soinua erreproduzitu. Agian norbait hizketan ari da."
+    },
+    "assistant_failed": {
+      "message": "Laguntzaileak ez du erantzun erabilgarririk eman."
     }
   },
   "issues": {

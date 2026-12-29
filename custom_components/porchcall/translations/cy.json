@@ -31,16 +31,48 @@
       "reconfigure_successful": "Wedi'i gadw. Ailgychwynnwch Home Assistant i ddefnyddio'r gosodiadau newydd."
     }
   },
+  "options": {
+    "step": {
+      "init": {
+        "description": "**RHYBUDD: ni chaiff y cynorthwyydd byth ddweud nad oes neb gartref, eich bod i ffwrdd na phryd y byddwch yn ôl. Byddai lleidr wedyn yn gwybod pryd i ddod. Mae PorchCall yn rhoi'r rheol hon i'r cynorthwyydd ac yn rhwystro geiriadau cyffredin, ond nid yw hynny'n warant. Brawddegau sefydlog yw'r dewis mwyaf diogel.**",
+        "data": {
+          "assistant": "Cynorthwyydd (llais ac AI)",
+          "phrases": "Brawddegau sefydlog (caiff pob un ei botwm ei hun)",
+          "instructions": "Tasg i'r cynorthwyydd"
+        }
+      }
+    },
+    "error": {
+      "not_home": "Ni chaiff brawddeg byth ddweud nad oes neb gartref. Newidiwch y testun."
+    }
+  },
   "entity": {
     "button": {
       "test_sound": {
         "name": "Sain brawf"
+      },
+      "assistant": {
+        "name": "Gadael i'r cynorthwyydd siarad"
+      }
+    },
+    "switch": {
+      "assistant": {
+        "name": "Cynorthwyydd wrth y drws"
       }
     }
   },
   "exceptions": {
     "cannot_connect": {
       "message": "Nid yw cloch y drws yn ateb. Gwiriwch y cyfeiriad a bod y gloch wedi'i chysylltu â'r prif gyflenwad trydan."
+    },
+    "not_home": {
+      "message": "Ni chaiff brawddeg byth ddweud nad oes neb gartref. Newidiwch y testun."
+    },
+    "not_spoken": {
+      "message": "Ni chwaraeodd cloch y drws y sain. Efallai bod rhywun eisoes yn siarad."
+    },
+    "assistant_failed": {
+      "message": "Ni roddodd y cynorthwyydd ateb defnyddiadwy."
     }
   },
   "issues": {

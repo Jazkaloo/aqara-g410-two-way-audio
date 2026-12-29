@@ -31,16 +31,48 @@
       "reconfigure_successful": "Lagra. Start Home Assistant på nytt for å bruke dei nye innstillingane."
     }
   },
+  "options": {
+    "step": {
+      "init": {
+        "description": "**ÅTVARING: Assistenten må aldri seie at ingen er heime, at du er borte, eller når du kjem tilbake. Då veit ein innbrotstjuv når han kan kome. PorchCall gir assistenten denne regelen og blokkerer vanlege formuleringar, men det er ingen garanti. Faste setningar er det tryggaste valet.**",
+        "data": {
+          "assistant": "Assistent (stemme og KI)",
+          "phrases": "Faste setningar (kvar får sin eigen knapp)",
+          "instructions": "Oppgåve til assistenten"
+        }
+      }
+    },
+    "error": {
+      "not_home": "Ei setning må aldri seie at ingen er heime. Endre teksten."
+    }
+  },
   "entity": {
     "button": {
       "test_sound": {
         "name": "Testlyd"
+      },
+      "assistant": {
+        "name": "La assistenten snakke"
+      }
+    },
+    "switch": {
+      "assistant": {
+        "name": "Assistent ved døra"
       }
     }
   },
   "exceptions": {
     "cannot_connect": {
       "message": "Ringjeklokka svarar ikkje. Kontroller adressa og at ringjeklokka er kopla til straum."
+    },
+    "not_home": {
+      "message": "Ei setning må aldri seie at ingen er heime. Endre teksten."
+    },
+    "not_spoken": {
+      "message": "Dørklokka spela ikkje av lyden. Kanskje nokon alt snakkar."
+    },
+    "assistant_failed": {
+      "message": "Assistenten gav ikkje eit brukbart svar."
     }
   },
   "issues": {

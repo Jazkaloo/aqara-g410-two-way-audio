@@ -31,16 +31,48 @@
       "reconfigure_successful": "Enregistré. Redémarrez Home Assistant pour utiliser les nouveaux réglages."
     }
   },
+  "options": {
+    "step": {
+      "init": {
+        "description": "**AVERTISSEMENT : l'assistant ne doit jamais dire qu'il n'y a personne à la maison, que vous êtes absent ou quand vous reviendrez. Un cambrioleur saurait alors quand venir. PorchCall donne cette règle à l'assistant et bloque les formulations courantes, mais ce n'est pas une garantie. Les phrases fixes sont le choix le plus sûr.**",
+        "data": {
+          "assistant": "Assistant (voix et IA)",
+          "phrases": "Phrases fixes (un bouton pour chacune)",
+          "instructions": "Consigne pour l'assistant"
+        }
+      }
+    },
+    "error": {
+      "not_home": "Une phrase ne doit jamais dire qu'il n'y a personne à la maison. Modifiez le texte."
+    }
+  },
   "entity": {
     "button": {
       "test_sound": {
         "name": "Son de test"
+      },
+      "assistant": {
+        "name": "Faire parler l'assistant"
+      }
+    },
+    "switch": {
+      "assistant": {
+        "name": "Assistant à la porte"
       }
     }
   },
   "exceptions": {
     "cannot_connect": {
       "message": "La sonnette ne répond pas. Vérifiez l'adresse et que la sonnette est sur secteur."
+    },
+    "not_home": {
+      "message": "Une phrase ne doit jamais dire qu'il n'y a personne à la maison. Modifiez le texte."
+    },
+    "not_spoken": {
+      "message": "La sonnette n'a pas diffusé le son. Quelqu'un parle peut-être déjà."
+    },
+    "assistant_failed": {
+      "message": "L'assistant n'a pas donné de réponse utilisable."
     }
   },
   "issues": {

@@ -31,16 +31,48 @@
       "reconfigure_successful": "Zapisano. Uruchom ponownie Home Assistant, aby użyć nowych ustawień."
     }
   },
+  "options": {
+    "step": {
+      "init": {
+        "description": "**OSTRZEŻENIE: asystent nigdy nie może powiedzieć, że nikogo nie ma w domu, że Cię nie ma ani kiedy wrócisz. Włamywacz wiedziałby wtedy, kiedy przyjść. PorchCall przekazuje asystentowi tę zasadę i blokuje typowe sformułowania, ale nie jest to gwarancja. Stałe zdania są najbezpieczniejszym wyborem.**",
+        "data": {
+          "assistant": "Asystent (głos i AI)",
+          "phrases": "Stałe zdania (każde ma własny przycisk)",
+          "instructions": "Zadanie dla asystenta"
+        }
+      }
+    },
+    "error": {
+      "not_home": "Zdanie nigdy nie może mówić, że nikogo nie ma w domu. Zmień tekst."
+    }
+  },
   "entity": {
     "button": {
       "test_sound": {
         "name": "Dźwięk testowy"
+      },
+      "assistant": {
+        "name": "Niech asystent mówi"
+      }
+    },
+    "switch": {
+      "assistant": {
+        "name": "Asystent przy drzwiach"
       }
     }
   },
   "exceptions": {
     "cannot_connect": {
       "message": "Dzwonek nie odpowiada. Sprawdź adres i to, czy dzwonek jest podłączony do zasilania sieciowego."
+    },
+    "not_home": {
+      "message": "Zdanie nigdy nie może mówić, że nikogo nie ma w domu. Zmień tekst."
+    },
+    "not_spoken": {
+      "message": "Dzwonek nie odtworzył dźwięku. Może ktoś już rozmawia."
+    },
+    "assistant_failed": {
+      "message": "Asystent nie dał użytecznej odpowiedzi."
     }
   },
   "issues": {

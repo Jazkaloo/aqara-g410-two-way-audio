@@ -31,16 +31,48 @@
       "reconfigure_successful": "Salvat. Repornește Home Assistant pentru a folosi noile setări."
     }
   },
+  "options": {
+    "step": {
+      "init": {
+        "description": "**AVERTISMENT: asistentul nu trebuie să spună niciodată că nu este nimeni acasă, că sunteți plecat sau când vă întoarceți. Astfel un hoț ar ști când să vină. PorchCall îi dă asistentului această regulă și blochează formulările obișnuite, dar aceasta nu este o garanție. Propozițiile fixe sunt cea mai sigură alegere.**",
+        "data": {
+          "assistant": "Asistent (voce și AI)",
+          "phrases": "Propoziții fixe (fiecare are butonul ei)",
+          "instructions": "Sarcina asistentului"
+        }
+      }
+    },
+    "error": {
+      "not_home": "O propoziție nu trebuie să spună niciodată că nu este nimeni acasă. Modificați textul."
+    }
+  },
   "entity": {
     "button": {
       "test_sound": {
         "name": "Sunet de test"
+      },
+      "assistant": {
+        "name": "Lasă asistentul să vorbească"
+      }
+    },
+    "switch": {
+      "assistant": {
+        "name": "Asistent la ușă"
       }
     }
   },
   "exceptions": {
     "cannot_connect": {
       "message": "Soneria nu răspunde. Verifică adresa și dacă soneria este alimentată de la rețea."
+    },
+    "not_home": {
+      "message": "O propoziție nu trebuie să spună niciodată că nu este nimeni acasă. Modificați textul."
+    },
+    "not_spoken": {
+      "message": "Soneria nu a redat sunetul. Poate că cineva vorbește deja."
+    },
+    "assistant_failed": {
+      "message": "Asistentul nu a dat un răspuns utilizabil."
     }
   },
   "issues": {

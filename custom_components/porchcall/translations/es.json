@@ -31,16 +31,48 @@
       "reconfigure_successful": "Guardado. Reinicia Home Assistant para usar los nuevos ajustes."
     }
   },
+  "options": {
+    "step": {
+      "init": {
+        "description": "**ADVERTENCIA: el asistente nunca debe decir que no hay nadie en casa, que estás fuera ni cuándo vuelves. Así un ladrón sabría cuándo venir. PorchCall da esta regla al asistente y bloquea las expresiones habituales, pero eso no es una garantía. Las frases fijas son la opción más segura.**",
+        "data": {
+          "assistant": "Asistente (voz e IA)",
+          "phrases": "Frases fijas (cada una tiene su botón)",
+          "instructions": "Tarea para el asistente"
+        }
+      }
+    },
+    "error": {
+      "not_home": "Una frase nunca debe decir que no hay nadie en casa. Cambia el texto."
+    }
+  },
   "entity": {
     "button": {
       "test_sound": {
         "name": "Sonido de prueba"
+      },
+      "assistant": {
+        "name": "Hacer hablar al asistente"
+      }
+    },
+    "switch": {
+      "assistant": {
+        "name": "Asistente en la puerta"
       }
     }
   },
   "exceptions": {
     "cannot_connect": {
       "message": "El timbre no responde. Comprueba la dirección y que el timbre esté conectado a la corriente."
+    },
+    "not_home": {
+      "message": "Una frase nunca debe decir que no hay nadie en casa. Cambia el texto."
+    },
+    "not_spoken": {
+      "message": "El timbre no reprodujo el sonido. Quizá ya hay alguien hablando."
+    },
+    "assistant_failed": {
+      "message": "El asistente no dio una respuesta utilizable."
     }
   },
   "issues": {

@@ -31,16 +31,48 @@
       "reconfigure_successful": "Guardado. Reinicie o Home Assistant para usar as novas definições."
     }
   },
+  "options": {
+    "step": {
+      "init": {
+        "description": "**AVISO: o assistente nunca deve dizer que não há ninguém em casa, que está fora ou quando volta. Assim, um ladrão saberia quando vir. O PorchCall dá esta regra ao assistente e bloqueia as expressões habituais, mas isso não é uma garantia. As frases fixas são a opção mais segura.**",
+        "data": {
+          "assistant": "Assistente (voz e IA)",
+          "phrases": "Frases fixas (cada uma tem o seu botão)",
+          "instructions": "Tarefa para o assistente"
+        }
+      }
+    },
+    "error": {
+      "not_home": "Uma frase nunca deve dizer que não há ninguém em casa. Altere o texto."
+    }
+  },
   "entity": {
     "button": {
       "test_sound": {
         "name": "Som de teste"
+      },
+      "assistant": {
+        "name": "Fazer o assistente falar"
+      }
+    },
+    "switch": {
+      "assistant": {
+        "name": "Assistente à porta"
       }
     }
   },
   "exceptions": {
     "cannot_connect": {
       "message": "A campainha não responde. Verifique o endereço e se a campainha está ligada à corrente."
+    },
+    "not_home": {
+      "message": "Uma frase nunca deve dizer que não há ninguém em casa. Altere o texto."
+    },
+    "not_spoken": {
+      "message": "A campainha não reproduziu o som. Talvez já esteja alguém a falar."
+    },
+    "assistant_failed": {
+      "message": "O assistente não deu uma resposta utilizável."
     }
   },
   "issues": {

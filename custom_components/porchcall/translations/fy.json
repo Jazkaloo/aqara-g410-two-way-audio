@@ -31,16 +31,48 @@
       "reconfigure_successful": "Bewarre. Start Home Assistant opnij om de nije ynstellings te brûken."
     }
   },
+  "options": {
+    "step": {
+      "init": {
+        "description": "**WARSKÔGING: de assistint mei nea sizze dat der net ien thús is, datsto fuort bist of wannearsto weromkomst. Sa wit in ynbrekker wannear't er komme kin. PorchCall jout de assistint dizze regel mei en blokkearret bekende formulearrings, mar dat is gjin garânsje. Fêste sinnen binne de feilichste kar.**",
+        "data": {
+          "assistant": "Assistint (stim en AI)",
+          "phrases": "Fêste sinnen (elke sin kriget in eigen knop)",
+          "instructions": "Opdracht foar de assistint"
+        }
+      }
+    },
+    "error": {
+      "not_home": "In sin mei nea sizze dat der net ien thús is. Pas de tekst oan."
+    }
+  },
   "entity": {
     "button": {
       "test_sound": {
         "name": "Testlûd"
+      },
+      "assistant": {
+        "name": "Lit de assistint prate"
+      }
+    },
+    "switch": {
+      "assistant": {
+        "name": "Assistint oan de doar"
       }
     }
   },
   "exceptions": {
     "cannot_connect": {
       "message": "De doarbel antwurdet net. Kontrolearje it adres en oft de doarbel op it stroomnet oansletten is."
+    },
+    "not_home": {
+      "message": "In sin mei nea sizze dat der net ien thús is. Pas de tekst oan."
+    },
+    "not_spoken": {
+      "message": "De doarbel hat it lûd net ôfspile. Mooglik praat der al ien."
+    },
+    "assistant_failed": {
+      "message": "De assistint joech gjin brûkber antwurd."
     }
   },
   "issues": {

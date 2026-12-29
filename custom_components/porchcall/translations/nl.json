@@ -31,16 +31,81 @@
       "reconfigure_successful": "Opgeslagen. Herstart Home Assistant om de nieuwe instellingen te gebruiken."
     }
   },
+  "options": {
+    "step": {
+      "init": {
+        "description": "**WAARSCHUWING: de assistent mag nooit zeggen dat er niemand thuis is, dat je weg bent of wanneer je terugkomt. Zo weet een inbreker wanneer hij kan komen. PorchCall geeft de assistent deze regel mee en blokkeert bekende formuleringen, maar dat is geen garantie. Vaste zinnen zijn de veiligste keuze.**",
+        "data": {
+          "assistant": "Assistent (stem en AI)",
+          "phrases": "Vaste zinnen (elke zin krijgt een eigen knop)",
+          "instructions": "Opdracht voor de assistent"
+        }
+      }
+    },
+    "error": {
+      "not_home": "Een zin mag nooit zeggen dat er niemand thuis is. Pas de tekst aan."
+    }
+  },
   "entity": {
     "button": {
       "test_sound": {
         "name": "Testgeluid"
+      },
+      "assistant": {
+        "name": "Laat de assistent praten"
+      }
+    },
+    "switch": {
+      "assistant": {
+        "name": "Assistent aan de deur"
+      }
+    }
+  },
+  "services": {
+    "say": {
+      "name": "Spreek aan de deur",
+      "description": "Spreekt een tekst uit via de luidspreker van de deurbel, met de stem van de gekozen assistent. Vertel bezoekers nooit dat er niemand thuis is.",
+      "fields": {
+        "message": {
+          "name": "Tekst",
+          "description": "Wat de bezoeker hoort."
+        },
+        "config_entry_id": {
+          "name": "Deurbel",
+          "description": "Alleen nodig als je er meer dan één hebt."
+        }
+      }
+    },
+    "ask_assistant": {
+      "name": "Laat de assistent aan de deur praten",
+      "description": "De assistent bedenkt een korte tekst en spreekt die uit. Doet niets als de assistent uit staat. Geef nooit woorden van de bezoeker door en laat hem nooit zeggen dat er niemand thuis is.",
+      "fields": {
+        "instructions": {
+          "name": "Opdracht",
+          "description": "Wat de assistent moet zeggen. Laat leeg voor de opdracht uit de instellingen."
+        },
+        "config_entry_id": {
+          "name": "Deurbel",
+          "description": "Alleen nodig als je er meer dan één hebt."
+        }
       }
     }
   },
   "exceptions": {
     "cannot_connect": {
       "message": "De deurbel antwoordt niet. Controleer het adres en of de deurbel op vaste stroom zit."
+    },
+    "not_home": {
+      "message": "Een zin mag nooit zeggen dat er niemand thuis is. Pas de tekst aan."
+    },
+    "not_spoken": {
+      "message": "De deurbel heeft het geluid niet afgespeeld. Misschien praat er al iemand."
+    },
+    "assistant_failed": {
+      "message": "De assistent gaf geen bruikbaar antwoord."
+    },
+    "choose_doorbell": {
+      "message": "Kies welke deurbel moet spreken."
     }
   },
   "issues": {

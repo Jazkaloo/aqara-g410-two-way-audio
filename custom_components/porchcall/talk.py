@@ -8,7 +8,9 @@ to the local voice channel of the doorbell:
                       type 0 = start, 1 = stop, 2 = ack, 3 = heartbeat
   audio    UDP 54323: RTP, payload type 97, one ADTS frame per packet
 
-Usage: talk.py <private IPv4 address of the doorbell> [gain, default 4.0]
+Usage: talk.py <private IPv4 address of the doorbell> [gain, default 4.0] [announce]
+       announce: used for spoken sentences. Ends with status 3 if a call is going on or
+       if nothing could be played, so that an announcement never talks through a call.
 Log:   porchcall.log next to this script (times and levels only, never audio)
 
 MIT License, see LICENSE. Based on klingel_sprechen.py, Copyright (c) 2026 Manama2011
@@ -16,6 +18,7 @@ MIT License, see LICENSE. Based on klingel_sprechen.py, Copyright (c) 2026 Manam
 (github.com/absent42/aqara-doorbell), Copyright (c) 2025-2026 Dan Gibson.
 Developed by Jazkaloo and Claude (Anthropic).
 """
+import fcntl
 import ipaddress
 import os
 import random
@@ -176,6 +179,15 @@ def main():
     if not ip.is_private or not 0.1 <= gain <= 10:
         sys.exit("Give a private IPv4 address and a gain between 0.1 and 10")
     ip = str(ip)
+    announce = len(sys.argv) > 3 and sys.argv[3] == "announce"
+    lock = None   # keeps the file open, and with that the lock, until this script ends
+    try:
+        lock = open(os.path.join(os.path.dirname(LOG), "talk-%s.lock" % ip), "w")
+        fcntl.flock(lock, (fcntl.LOCK_EX if announce else fcntl.LOCK_SH) | fcntl.LOCK_NB)
+    except OSError:
+        if announce and lock:
+            log("announcement skipped, someone is talking")
+            sys.exit(3)
 
     def stop(*_):
         signal.signal(signal.SIGTERM, signal.SIG_IGN)
@@ -295,6 +307,8 @@ def main():
             "%d refused, %d heartbeats answered"
             % (reason, st["bytes"] / 8000.0, dropped / 8000.0, st["frames"], st["peak"] * 100 // 32256,
                st["sum"] * 100 / max(st["bytes"], 1) / 32256, st["refused"], st["heartbeats"]))
+    if announce and not st["frames"]:
+        sys.exit(3)
 
 
 if __name__ == "__main__":

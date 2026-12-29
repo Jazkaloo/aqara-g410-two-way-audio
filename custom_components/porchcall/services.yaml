@@ -1,0 +1,21 @@
+say:
+  fields:
+    message:
+      required: true
+      selector:
+        text:
+          multiline: true
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: porchcall
+ask_assistant:
+  fields:
+    instructions:
+      selector:
+        text:
+          multiline: true
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: porchcall

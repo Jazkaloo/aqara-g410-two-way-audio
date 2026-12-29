@@ -31,16 +31,81 @@
       "reconfigure_successful": "Saved. Restart Home Assistant to use the new settings."
     }
   },
+  "options": {
+    "step": {
+      "init": {
+        "description": "**WARNING: the assistant must never say that nobody is home, that you are away or when you will be back. That tells a burglar when to come. PorchCall gives the assistant this rule and blocks common wordings, but that is no guarantee. Fixed sentences are the safest choice.**",
+        "data": {
+          "assistant": "Assistant (voice and AI)",
+          "phrases": "Fixed sentences (each gets its own button)",
+          "instructions": "Task for the assistant"
+        }
+      }
+    },
+    "error": {
+      "not_home": "A sentence must never say that nobody is home. Change the text."
+    }
+  },
   "entity": {
     "button": {
       "test_sound": {
         "name": "Test sound"
+      },
+      "assistant": {
+        "name": "Let the assistant speak"
+      }
+    },
+    "switch": {
+      "assistant": {
+        "name": "Assistant at the door"
+      }
+    }
+  },
+  "services": {
+    "say": {
+      "name": "Speak at the door",
+      "description": "Speaks a text through the speaker of the doorbell, in the voice of the chosen assistant. Never tell visitors that nobody is home.",
+      "fields": {
+        "message": {
+          "name": "Text",
+          "description": "What the visitor hears."
+        },
+        "config_entry_id": {
+          "name": "Doorbell",
+          "description": "Only needed if you have more than one."
+        }
+      }
+    },
+    "ask_assistant": {
+      "name": "Let the assistant speak at the door",
+      "description": "The assistant makes up a short text and speaks it. Does nothing while the assistant is turned off. Never pass on words of the visitor, and never let it say that nobody is home.",
+      "fields": {
+        "instructions": {
+          "name": "Task",
+          "description": "What the assistant has to say. Leave empty for the task from the settings."
+        },
+        "config_entry_id": {
+          "name": "Doorbell",
+          "description": "Only needed if you have more than one."
+        }
       }
     }
   },
   "exceptions": {
     "cannot_connect": {
       "message": "The doorbell does not answer. Check the address and that the doorbell is on mains power."
+    },
+    "not_home": {
+      "message": "A sentence must never say that nobody is home. Change the text."
+    },
+    "not_spoken": {
+      "message": "The doorbell did not play the sound. Maybe someone is already talking."
+    },
+    "assistant_failed": {
+      "message": "The assistant did not give a usable answer."
+    },
+    "choose_doorbell": {
+      "message": "Choose which doorbell has to speak."
     }
   },
   "issues": {

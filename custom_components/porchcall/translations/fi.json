@@ -31,16 +31,48 @@
       "reconfigure_successful": "Tallennettu. Käynnistä Home Assistant uudelleen ottaaksesi uudet asetukset käyttöön."
     }
   },
+  "options": {
+    "step": {
+      "init": {
+        "description": "**VAROITUS: avustaja ei saa koskaan sanoa, ettei kukaan ole kotona, että olet poissa tai milloin palaat. Silloin murtovaras tietää, milloin tulla. PorchCall antaa avustajalle tämän säännön ja estää yleiset ilmaisut, mutta se ei ole tae. Kiinteät lauseet ovat turvallisin valinta.**",
+        "data": {
+          "assistant": "Avustaja (ääni ja tekoäly)",
+          "phrases": "Kiinteät lauseet (kukin saa oman painikkeen)",
+          "instructions": "Avustajan tehtävä"
+        }
+      }
+    },
+    "error": {
+      "not_home": "Lause ei saa koskaan sanoa, ettei kukaan ole kotona. Muuta tekstiä."
+    }
+  },
   "entity": {
     "button": {
       "test_sound": {
         "name": "Testiääni"
+      },
+      "assistant": {
+        "name": "Anna avustajan puhua"
+      }
+    },
+    "switch": {
+      "assistant": {
+        "name": "Avustaja ovella"
       }
     }
   },
   "exceptions": {
     "cannot_connect": {
       "message": "Ovikello ei vastaa. Tarkista osoite ja että ovikello on kytketty verkkovirtaan."
+    },
+    "not_home": {
+      "message": "Lause ei saa koskaan sanoa, ettei kukaan ole kotona. Muuta tekstiä."
+    },
+    "not_spoken": {
+      "message": "Ovikello ei toistanut ääntä. Ehkä joku puhuu jo."
+    },
+    "assistant_failed": {
+      "message": "Avustaja ei antanut käyttökelpoista vastausta."
     }
   },
   "issues": {

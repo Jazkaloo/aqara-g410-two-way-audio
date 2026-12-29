@@ -31,16 +31,48 @@
       "reconfigure_successful": "Salvestatud. Uute seadete kasutamiseks taaskäivita Home Assistant."
     }
   },
+  "options": {
+    "step": {
+      "init": {
+        "description": "**HOIATUS: assistent ei tohi kunagi öelda, et kedagi pole kodus, et oled ära või millal tagasi tuled. Nii teaks varas, millal tulla. PorchCall annab assistendile selle reegli ja blokeerib tavalised väljendid, kuid see pole garantii. Kindlad laused on kõige turvalisem valik.**",
+        "data": {
+          "assistant": "Assistent (hääl ja TI)",
+          "phrases": "Kindlad laused (igaüks saab oma nupu)",
+          "instructions": "Assistendi ülesanne"
+        }
+      }
+    },
+    "error": {
+      "not_home": "Lause ei tohi kunagi öelda, et kedagi pole kodus. Muuda teksti."
+    }
+  },
   "entity": {
     "button": {
       "test_sound": {
         "name": "Testheli"
+      },
+      "assistant": {
+        "name": "Lase assistendil rääkida"
+      }
+    },
+    "switch": {
+      "assistant": {
+        "name": "Assistent uksel"
       }
     }
   },
   "exceptions": {
     "cannot_connect": {
       "message": "Uksekell ei vasta. Kontrolli aadressi ja seda, kas uksekell on vooluvõrgus."
+    },
+    "not_home": {
+      "message": "Lause ei tohi kunagi öelda, et kedagi pole kodus. Muuda teksti."
+    },
+    "not_spoken": {
+      "message": "Uksekell ei esitanud heli. Võib-olla keegi juba räägib."
+    },
+    "assistant_failed": {
+      "message": "Assistent ei andnud kasutatavat vastust."
     }
   },
   "issues": {

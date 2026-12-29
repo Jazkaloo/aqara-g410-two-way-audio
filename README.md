@@ -18,6 +18,7 @@ Talk with the visitor at your **Aqara Doorbell Camera Hub G410** from a Home Ass
 - A talk button for your dashboard: tap to start, tap again to stop.
 - Both directions stay open. The card reduces howling, and the echo you get because the doorbell hears its own speaker.
 - Works away from home too, if Home Assistant has a TURN server (see below).
+- An **assistant at the door**: your Home Assistant assistant greets the visitor, or speaks sentences you wrote yourself. You turn it on and off on the card.
 - A **test sound** button, so you can check the speaker without a phone.
 - Speaks 43 European languages and variants.
 - Reconnects the sound of the visitor by itself when it drops.
@@ -80,10 +81,41 @@ camera: camera.front_door
 | `max_seconds` | `60` | stops the call after this time (5 to 170) |
 | `damping` | `true` | reduces howling and echo |
 | `show_level` | `false` | shows the level of the visitor, with ↓ while echo is reduced |
+| `assistant` | `true` | shows the on/off button of the assistant, once you have chosen one |
 | `timer` | | timer that starts again when a call connects |
 | `stream` | `porchcall` | the doorbell to talk to; a second doorbell is `porchcall_2` |
 
 [`examples/dashboard.yaml`](examples/dashboard.yaml) shows video and button together, visible only while a timer runs. [`examples/notification.yaml`](examples/notification.yaml) opens that dashboard when you tap a notification.
+
+## Assistant at the door
+
+> [!WARNING]
+> **The assistant must never say that nobody is home, that you are away or when you will be back.** That tells a burglar when to come. PorchCall gives the assistant this rule every time and blocks common wordings in many languages, but that is **no guarantee**: an AI can phrase it in a way the check does not know. Fixed sentences are the safest choice.
+
+Go to *Settings > Devices & services > PorchCall > Configure*:
+
+- **Assistant**: one of your own assistants from *Settings > Voice assistants*. PorchCall uses its voice, and its AI if you want a greeting that is different each time.
+- **Fixed sentences**: each sentence gets its own button entity. Example: "One moment please."
+- **Task for the assistant**: what the AI has to do, for example "Greet the visitor in the style of a butler and ask for a moment of patience."
+
+After that you have:
+
+| | |
+|---|---|
+| Switch *Assistant at the door* | also on the card. When it is off, the AI says nothing at the door. Fixed sentences keep working |
+| Button *Let the assistant speak* | the AI makes up a text and speaks it right away |
+| Action `porchcall.ask_assistant` | the same for automations, with `instructions` if you want another task |
+| Action `porchcall.say` | speaks the `message` you give |
+
+By itself the assistant says nothing. [`examples/assistant.yaml`](examples/assistant.yaml) lets it greet the visitor when the bell rings.
+
+Good to know:
+
+- The visitor hears the assistant, but the assistant does not hear the visitor. It cannot be talked into opening a door. Never pass on words of a visitor in the instructions.
+- If the AI fails, takes longer than 20 seconds or its text is blocked, the first fixed sentence is spoken.
+- The assistant does not speak while somebody is talking through the doorbell.
+- The assistant can know things about your home. PorchCall tells it to keep those to itself, but choose an assistant without access to private data if you want to be sure.
+- An AI in the cloud can cost money for each greeting.
 
 ## Away from home
 
@@ -101,6 +133,7 @@ The card uses the STUN and TURN servers that Home Assistant offers. With a TURN 
 ## Limitations
 
 - One call at a time for each doorbell.
+- The assistant only speaks. It does not hold a conversation with the visitor.
 - Telephone quality: the microphone goes to the doorbell as 8 kHz audio.
 - An iPhone does not let a web page change the volume, so the sound of the visitor is muted briefly while your own echo comes back.
 - Does not work on batteries. If the wired power fails and the doorbell switches to its batteries, PorchCall stops working until the power is back.
@@ -110,6 +143,7 @@ The card uses the STUN and TURN servers that Home Assistant offers. With a TURN 
 ```
 microphone > card > WebRTC > go2rtc > talk.py > ffmpeg > doorbell speaker
 doorbell microphone > RTSP > camera in Home Assistant > WebRTC > card
+assistant or sentence > text-to-speech of Home Assistant > ffmpeg > talk.py > doorbell speaker
 ```
 
 The voice channel of the doorbell runs on your own network: control on TCP 54324, audio as RTP with AAC (ADTS, 16 kHz) on UDP 54323. `talk.py` describes the packets.

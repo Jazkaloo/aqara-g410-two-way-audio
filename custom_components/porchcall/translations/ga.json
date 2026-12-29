@@ -31,16 +31,48 @@
       "reconfigure_successful": "Sábháilte. Atosaigh Home Assistant chun na socruithe nua a úsáid."
     }
   },
+  "options": {
+    "step": {
+      "init": {
+        "description": "**RABHADH: ní cheadaítear don chúntóir a rá riamh nach bhfuil aon duine sa bhaile, go bhfuil tú as baile ná cathain a fhillfidh tú. Bheadh a fhios ag gadaí ansin cathain teacht. Tugann PorchCall an riail seo don chúntóir agus cuireann sé bac ar leaganacha coitianta, ach ní ráthaíocht é sin. Is iad abairtí seasta an rogha is sábháilte.**",
+        "data": {
+          "assistant": "Cúntóir (guth agus IS)",
+          "phrases": "Abairtí seasta (faigheann gach ceann a cnaipe féin)",
+          "instructions": "Tasc don chúntóir"
+        }
+      }
+    },
+    "error": {
+      "not_home": "Ní cheadaítear d'abairt a rá riamh nach bhfuil aon duine sa bhaile. Athraigh an téacs."
+    }
+  },
   "entity": {
     "button": {
       "test_sound": {
         "name": "Fuaim tástála"
+      },
+      "assistant": {
+        "name": "Lig don chúntóir labhairt"
+      }
+    },
+    "switch": {
+      "assistant": {
+        "name": "Cúntóir ag an doras"
       }
     }
   },
   "exceptions": {
     "cannot_connect": {
       "message": "Níl an cloigín dorais ag freagairt. Seiceáil an seoladh agus go bhfuil an cloigín ceangailte leis an bpríomhlíonra leictreachais."
+    },
+    "not_home": {
+      "message": "Ní cheadaítear d'abairt a rá riamh nach bhfuil aon duine sa bhaile. Athraigh an téacs."
+    },
+    "not_spoken": {
+      "message": "Níor sheinn clog an dorais an fhuaim. B'fhéidir go bhfuil duine ag caint cheana."
+    },
+    "assistant_failed": {
+      "message": "Níor thug an cúntóir freagra inúsáidte."
     }
   },
   "issues": {

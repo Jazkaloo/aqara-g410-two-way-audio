@@ -31,16 +31,48 @@
       "reconfigure_successful": "Gspeicheret. Start Home Assistant neu, zum di neue Iistellige bruuche."
     }
   },
+  "options": {
+    "step": {
+      "init": {
+        "description": "**WARNIG: De Assistent dörf nie säge, dass niemer dihei isch, dass du furt bisch oder wänn du zruggchunnsch. Suscht weiss en Iibrächer, wänn er cho cha. PorchCall git em Assistent die Regle mit und blockiert bekannti Formulierige, aber das isch kei Garantie. Feschti Sätz sind di sicherschti Wahl.**",
+        "data": {
+          "assistant": "Assistent (Stimm und KI)",
+          "phrases": "Feschti Sätz (jede bechunnt en eigete Chnopf)",
+          "instructions": "Uftrag für de Assistent"
+        }
+      }
+    },
+    "error": {
+      "not_home": "En Satz dörf nie säge, dass niemer dihei isch. Ändere de Text."
+    }
+  },
   "entity": {
     "button": {
       "test_sound": {
         "name": "Teschtton"
+      },
+      "assistant": {
+        "name": "De Assistent rede la"
+      }
+    },
+    "switch": {
+      "assistant": {
+        "name": "Assistent a de Tür"
       }
     }
   },
   "exceptions": {
     "cannot_connect": {
       "message": "D Türglogge antwortet nöd. Prüef d Adrässe und ob d Türglogge am Stromnetz isch."
+    },
+    "not_home": {
+      "message": "En Satz dörf nie säge, dass niemer dihei isch. Ändere de Text."
+    },
+    "not_spoken": {
+      "message": "D Türglogge het de Ton nöd abgspilt. Villicht redt scho öpper."
+    },
+    "assistant_failed": {
+      "message": "De Assistent het kei bruuchbari Antwort gä."
     }
   },
   "issues": {

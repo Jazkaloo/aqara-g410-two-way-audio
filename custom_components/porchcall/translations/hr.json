@@ -31,16 +31,48 @@
       "reconfigure_successful": "Spremljeno. Ponovno pokrenite Home Assistant za primjenu novih postavki."
     }
   },
+  "options": {
+    "step": {
+      "init": {
+        "description": "**UPOZORENJE: asistent nikada ne smije reći da nikoga nema kod kuće, da ste odsutni ili kada se vraćate. Tako bi provalnik znao kada doći. PorchCall daje asistentu to pravilo i blokira uobičajene izraze, ali to nije jamstvo. Stalne rečenice najsigurniji su izbor.**",
+        "data": {
+          "assistant": "Asistent (glas i AI)",
+          "phrases": "Stalne rečenice (svaka dobiva svoj gumb)",
+          "instructions": "Zadatak za asistenta"
+        }
+      }
+    },
+    "error": {
+      "not_home": "Rečenica nikada ne smije reći da nikoga nema kod kuće. Promijenite tekst."
+    }
+  },
   "entity": {
     "button": {
       "test_sound": {
         "name": "Probni zvuk"
+      },
+      "assistant": {
+        "name": "Neka asistent govori"
+      }
+    },
+    "switch": {
+      "assistant": {
+        "name": "Asistent na vratima"
       }
     }
   },
   "exceptions": {
     "cannot_connect": {
       "message": "Zvono ne odgovara. Provjerite adresu i je li zvono priključeno na električnu mrežu."
+    },
+    "not_home": {
+      "message": "Rečenica nikada ne smije reći da nikoga nema kod kuće. Promijenite tekst."
+    },
+    "not_spoken": {
+      "message": "Zvono nije reproduciralo zvuk. Možda netko već govori."
+    },
+    "assistant_failed": {
+      "message": "Asistent nije dao upotrebljiv odgovor."
     }
   },
   "issues": {

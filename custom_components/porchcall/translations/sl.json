@@ -31,16 +31,48 @@
       "reconfigure_successful": "Shranjeno. Za uporabo novih nastavitev znova zaženite Home Assistant."
     }
   },
+  "options": {
+    "step": {
+      "init": {
+        "description": "**OPOZORILO: pomočnik ne sme nikoli reči, da ni nikogar doma, da ste odsotni ali kdaj se vrnete. Tako bi vlomilec vedel, kdaj priti. PorchCall da pomočniku to pravilo in blokira običajne izraze, vendar to ni zagotovilo. Stalni stavki so najvarnejša izbira.**",
+        "data": {
+          "assistant": "Pomočnik (glas in UI)",
+          "phrases": "Stalni stavki (vsak dobi svoj gumb)",
+          "instructions": "Naloga za pomočnika"
+        }
+      }
+    },
+    "error": {
+      "not_home": "Stavek ne sme nikoli reči, da ni nikogar doma. Spremenite besedilo."
+    }
+  },
   "entity": {
     "button": {
       "test_sound": {
         "name": "Preizkusni zvok"
+      },
+      "assistant": {
+        "name": "Naj pomočnik govori"
+      }
+    },
+    "switch": {
+      "assistant": {
+        "name": "Pomočnik pri vratih"
       }
     }
   },
   "exceptions": {
     "cannot_connect": {
       "message": "Zvonec se ne odziva. Preverite naslov in ali je zvonec priključen na električno omrežje."
+    },
+    "not_home": {
+      "message": "Stavek ne sme nikoli reči, da ni nikogar doma. Spremenite besedilo."
+    },
+    "not_spoken": {
+      "message": "Zvonec ni predvajal zvoka. Morda že nekdo govori."
+    },
+    "assistant_failed": {
+      "message": "Pomočnik ni dal uporabnega odgovora."
     }
   },
   "issues": {

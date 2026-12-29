@@ -1,0 +1,10 @@
+{
+  "services": {
+    "ask_assistant": {
+      "service": "mdi:account-voice"
+    },
+    "say": {
+      "service": "mdi:message-text"
+    }
+  }
+}

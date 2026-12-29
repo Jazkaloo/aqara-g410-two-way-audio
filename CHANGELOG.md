@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0
+
+- New: an assistant of Home Assistant speaks at the door, with fixed sentences or with a text the AI makes up
+- New: on/off button for the assistant on the card, and a switch for automations
+- New: actions `porchcall.say` and `porchcall.ask_assistant`
+- The assistant may never say that nobody is home: a warning in the settings, a fixed rule for the AI, and a check that blocks common wordings
+- The test sound and the assistant do not play while somebody is talking through the doorbell
+
 ## 0.1.2
 
 - Fixed: in a normal conversation the card could mistake the answer of the visitor for an echo and turn it down, so that you hardly heard the visitor

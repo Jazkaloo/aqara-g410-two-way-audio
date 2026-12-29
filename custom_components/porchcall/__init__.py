@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -18,11 +19,19 @@ from homeassistant.helpers.typing import ConfigType
 from homeassistant.loader import async_get_integration
 
 from . import go2rtc_config
+from .actions import async_setup_actions
 from .const import CARD_URL, CONF_GAIN, CONF_STREAM, DOMAIN, ISSUES, README
 from .talk import log
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
-PLATFORMS = [Platform.BUTTON]
+PLATFORMS = [Platform.BUTTON, Platform.SWITCH]
+
+
+@dataclass
+class DoorbellState:
+    """What the entities of a doorbell share."""
+
+    assistant_on: bool = True
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
@@ -34,6 +43,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     integration = await async_get_integration(hass, DOMAIN)
     add_extra_js_url(hass, f"{CARD_URL}?v={integration.version}")
     websocket_api.async_register_command(hass, ws_report)
+    async_setup_actions(hass)
     return True
 
 
@@ -74,6 +84,7 @@ def ws_report(
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Prepare go2rtc and report what the user still has to do."""
+    entry.runtime_data = DoorbellState()
     await _async_update_go2rtc(hass)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True

@@ -1,6 +1,11 @@
 {
   "domain": "porchcall",
   "name": "PorchCall",
+  "after_dependencies": [
+    "assist_pipeline",
+    "conversation",
+    "tts"
+  ],
   "categories": [
     "security_safety.doorbells_intercoms"
   ],
@@ -18,5 +23,5 @@
   "iot_class": "local_push",
   "issue_tracker": "https://github.com/Jazkaloo/aqara-g410-two-way-audio/issues",
   "requirements": [],
-  "version": "0.1.2"
+  "version": "0.2.0"
 }

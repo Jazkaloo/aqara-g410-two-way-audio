@@ -31,16 +31,48 @@
       "reconfigure_successful": "U ruajt. Rinise Home Assistant për të përdorur cilësimet e reja."
     }
   },
+  "options": {
+    "step": {
+      "init": {
+        "description": "**PARALAJMËRIM: asistenti nuk duhet të thotë kurrë se nuk ka njeri në shtëpi, se jeni larguar ose kur ktheheni. Kështu një hajdut do ta dinte kur të vijë. PorchCall ia jep asistentit këtë rregull dhe bllokon shprehjet e zakonshme, por kjo nuk është garanci. Fjalitë e gatshme janë zgjedhja më e sigurt.**",
+        "data": {
+          "assistant": "Asistenti (zëri dhe IA)",
+          "phrases": "Fjali të gatshme (secila merr butonin e vet)",
+          "instructions": "Detyra për asistentin"
+        }
+      }
+    },
+    "error": {
+      "not_home": "Një fjali nuk duhet të thotë kurrë se nuk ka njeri në shtëpi. Ndryshoni tekstin."
+    }
+  },
   "entity": {
     "button": {
       "test_sound": {
         "name": "Tingull prove"
+      },
+      "assistant": {
+        "name": "Lëre asistentin të flasë"
+      }
+    },
+    "switch": {
+      "assistant": {
+        "name": "Asistenti te dera"
       }
     }
   },
   "exceptions": {
     "cannot_connect": {
       "message": "Zilja e derës nuk përgjigjet. Kontrollo adresën dhe nëse zilja është e lidhur me rrymën."
+    },
+    "not_home": {
+      "message": "Një fjali nuk duhet të thotë kurrë se nuk ka njeri në shtëpi. Ndryshoni tekstin."
+    },
+    "not_spoken": {
+      "message": "Zilja nuk e luajti tingullin. Ndoshta dikush po flet tashmë."
+    },
+    "assistant_failed": {
+      "message": "Asistenti nuk dha një përgjigje të përdorshme."
     }
   },
   "issues": {

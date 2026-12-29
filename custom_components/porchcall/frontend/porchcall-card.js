@@ -17,6 +17,7 @@
  * max_seconds: 60                  # 5 to 170
  * damping: true                    # reduce howling and the echo of your own voice
  * show_level: false                # show the level of the visitor (troubleshooting), with ↓ while echo is reduced
+ * assistant: true                  # show the on/off button of the assistant, if you chose one in the integration
  * timer: timer.doorbell_view       # optional: (re)started when a call connects
  */
 /*TEXT*/
@@ -74,6 +75,7 @@ class PorchCallCard extends HTMLElement {
     this._max = Math.min(Math.max(Number(this._c.max_seconds) || 60, 5), 170);
     if (!this.shadowRoot) this._build();
     if (!this._session) this._show('off');
+    this._showAssistant();
   }
 
   /* STUN and TURN servers from Home Assistant; without them it only works on your own network. */
@@ -85,6 +87,32 @@ class PorchCallCard extends HTMLElement {
     const first = !this._hass;
     this._hass = hass;
     if (first && this.shadowRoot && !this._session) this._show('off');   // now the language is known
+    if (this.shadowRoot) this._showAssistant();
+  }
+
+  /* The switch of the integration that belongs to this doorbell. */
+  _findSwitch() {
+    const states = this._hass?.states;
+    if (!states || this._c.assistant === false) return undefined;
+    const fits = (state) => state?.attributes.porchcall_stream === this._c.stream;
+    if (!fits(states[this._switch]) && !(Date.now() < this._searched + 5000)) {
+      this._searched = Date.now();
+      this._switch = Object.keys(states).find((id) => id.startsWith('switch.') && fits(states[id]));
+    }
+    return fits(states[this._switch]) ? states[this._switch] : undefined;
+  }
+
+  _showAssistant() {
+    const state = this._findSwitch(), button = this.shadowRoot.querySelector('.assistant');
+    button.hidden = !state;
+    if (!state) return;
+    const on = state.state === 'on';
+    button.classList.toggle('active', on);
+    button.disabled = state.state === 'unavailable';
+    button.setAttribute('aria-checked', String(on));
+    button.setAttribute('aria-label', state.attributes.friendly_name || 'PorchCall');
+    button.querySelector('ha-icon').setAttribute('icon', on ? 'mdi:account-voice' : 'mdi:account-voice-off');
+    button.querySelector('.who').textContent = state.attributes.assistant || '';
   }
 
   static getStubConfig() { return { camera: '' }; }
@@ -94,6 +122,7 @@ class PorchCallCard extends HTMLElement {
       schema: [
         { name: 'camera', selector: { entity: { domain: 'camera' } } },
         { name: 'name', selector: { text: {} } },
+        { name: 'assistant', default: true, selector: { boolean: {} } },
         { name: 'timer', selector: { entity: { domain: 'timer' } } },
         { name: 'stream', selector: { text: {} } },
         { name: 'max_seconds', selector: { number: { min: 5, max: 170, mode: 'box' } } },
@@ -126,13 +155,19 @@ class PorchCallCard extends HTMLElement {
     this.attachShadow({ mode: 'open' }).innerHTML = `
       <style>
         :host { display: block; height: 100%; }
-        button { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 12px; width: 100%;
+        .row { display: flex; gap: 8px; height: 100%; }
+        button { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0;
           height: 100%; min-height: 56px; padding: 8px 16px 8px 10px; cursor: pointer;
           border-radius: var(--ha-card-border-radius, 12px); color: var(--primary-text-color);
           background: var(--ha-card-background, var(--card-background-color)); -webkit-tap-highlight-color: transparent; }
         button:focus-visible { outline: 2px solid var(--primary-color); }
         .dot { flex: none; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center;
           justify-content: center; background: rgba(30, 136, 229, .22); color: #1e88e5; }
+        .assistant { flex: none; flex-direction: column; justify-content: center; gap: 2px; width: 72px; padding: 4px;
+          color: var(--secondary-text-color); }
+        .assistant[hidden] { display: none; }
+        .assistant.active { background: rgba(30, 136, 229, .22); color: #1e88e5; }
+        .who { font-size: 12px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .title { font-weight: 600; font-size: 15px; }
         .info { font-size: 12px; opacity: .8; }
         .on { background: rgba(229, 57, 53, .3); }
@@ -140,9 +175,13 @@ class PorchCallCard extends HTMLElement {
         .busy .dot { opacity: .5; }
         .error .dot { background: rgba(251, 140, 0, .3); color: #fb8c00; }
       </style>
-      <button type="button"><span class="dot"><ha-icon></ha-icon></span>
-        <span><div class="title"></div><div class="info" aria-live="polite"></div></span></button>`;
+      <div class="row"><button type="button"><span class="dot"><ha-icon></ha-icon></span>
+        <span><div class="title"></div><div class="info" aria-live="polite"></div></span></button>
+      <button type="button" class="assistant" role="switch" hidden><ha-icon></ha-icon><span class="who"></span></button></div>`;
     this.shadowRoot.querySelector('button').addEventListener('click', () => (this._session ? this._stop() : this._start()));
+    this.shadowRoot.querySelector('.assistant').addEventListener('click', () => {
+      if (this._findSwitch()) this._hass.callService('switch', 'toggle', { entity_id: this._switch });
+    });
   }
 
   _show(state, info) {

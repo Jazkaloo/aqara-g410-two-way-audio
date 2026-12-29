@@ -31,16 +31,48 @@
       "reconfigure_successful": "Desat. Reinicia Home Assistant per utilitzar la nova configuració."
     }
   },
+  "options": {
+    "step": {
+      "init": {
+        "description": "**ADVERTÈNCIA: l'assistent no ha de dir mai que no hi ha ningú a casa, que ets fora ni quan tornes. Així un lladre sabria quan venir. PorchCall dona aquesta regla a l'assistent i bloqueja les expressions habituals, però això no és cap garantia. Les frases fixes són l'opció més segura.**",
+        "data": {
+          "assistant": "Assistent (veu i IA)",
+          "phrases": "Frases fixes (cadascuna té el seu botó)",
+          "instructions": "Tasca per a l'assistent"
+        }
+      }
+    },
+    "error": {
+      "not_home": "Una frase no ha de dir mai que no hi ha ningú a casa. Canvia el text."
+    }
+  },
   "entity": {
     "button": {
       "test_sound": {
         "name": "So de prova"
+      },
+      "assistant": {
+        "name": "Fes parlar l'assistent"
+      }
+    },
+    "switch": {
+      "assistant": {
+        "name": "Assistent a la porta"
       }
     }
   },
   "exceptions": {
     "cannot_connect": {
       "message": "El timbre no respon. Comprova l'adreça i que el timbre estigui connectat al corrent."
+    },
+    "not_home": {
+      "message": "Una frase no ha de dir mai que no hi ha ningú a casa. Canvia el text."
+    },
+    "not_spoken": {
+      "message": "El timbre no ha reproduït el so. Potser ja hi ha algú parlant."
+    },
+    "assistant_failed": {
+      "message": "L'assistent no ha donat cap resposta útil."
     }
   },
   "issues": {

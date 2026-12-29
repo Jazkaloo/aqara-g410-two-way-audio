@@ -2,24 +2,27 @@
 
 from __future__ import annotations
 
-import asyncio
+import hashlib
 import math
-import sys
 
 from homeassistant.components.button import ButtonEntity
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import CONF_HOST, EntityCategory
+from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.device_registry import DeviceInfo
+from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from .config_flow import async_check
-from .const import CONF_GAIN, DOMAIN
-from .go2rtc_config import SCRIPT
+from .const import (
+    CONF_ASSISTANT,
+    CONF_GAIN,
+    CONF_PHRASES,
+    DOMAIN,
+    SIGNAL_ASSISTANT,
+)
+from .speak import async_ask_assistant, async_play, async_say
 from .talk import LEVEL
-
-CHUNK = 160  # 20 ms at 8 kHz
 
 
 def _chime() -> bytes:
@@ -43,24 +46,29 @@ async def async_setup_entry(
     entry: ConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Add the test button."""
-    async_add_entities([TestSoundButton(entry)])
+    """Add the test button, one button per sentence and the assistant."""
+    buttons: list[PorchCallButton] = [TestSoundButton(entry)]
+    buttons += [SentenceButton(entry, text) for text in entry.options.get(CONF_PHRASES, [])]
+    if entry.options.get(CONF_ASSISTANT):
+        buttons.append(AssistantButton(entry))
+    # forget the buttons of sentences that were removed
+    registry = er.async_get(hass)
+    wanted = {button.unique_id for button in buttons}
+    for old in er.async_entries_for_config_entry(registry, entry.entry_id):
+        if old.domain == "button" and old.unique_id not in wanted:
+            registry.async_remove(old.entity_id)
+    async_add_entities(buttons)
 
 
-class TestSoundButton(ButtonEntity):
-    """Play a chime through the speaker, without go2rtc or a phone."""
+class PorchCallButton(ButtonEntity):
+    """Base for the buttons of a doorbell."""
 
     _attr_has_entity_name = True
-    _attr_translation_key = "test_sound"
-    _attr_entity_category = EntityCategory.DIAGNOSTIC
-    _attr_icon = "mdi:volume-high"
 
-    def __init__(self, entry: ConfigEntry) -> None:
+    def __init__(self, entry: ConfigEntry, key: str) -> None:
         """Initialize the button."""
-        self._host = entry.data[CONF_HOST]
-        self._gain = entry.data[CONF_GAIN]
-        self._lock = asyncio.Lock()
-        self._attr_unique_id = f"{entry.entry_id}_test_sound"
+        self._entry = entry
+        self._attr_unique_id = f"{entry.entry_id}_{key}"
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry.entry_id)},
             name=entry.title,
@@ -68,37 +76,64 @@ class TestSoundButton(ButtonEntity):
             model="G410",
         )
 
+
+class TestSoundButton(PorchCallButton):
+    """Play a chime through the speaker, without go2rtc or a phone."""
+
+    _attr_translation_key = "test_sound"
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    _attr_icon = "mdi:volume-high"
+
+    def __init__(self, entry: ConfigEntry) -> None:
+        """Initialize the button."""
+        super().__init__(entry, "test_sound")
+
     async def async_press(self) -> None:
         """Play the chime."""
-        if self._lock.locked():
-            return
-        async with self._lock:
-            if await async_check(self._host):
-                raise HomeAssistantError(
-                    translation_domain=DOMAIN, translation_key="cannot_connect"
-                )
-            sound = await self.hass.async_add_executor_job(_chime)
-            process = await asyncio.create_subprocess_exec(
-                sys.executable,
-                str(SCRIPT),
-                self._host,
-                f"{self._gain:g}",
-                stdin=asyncio.subprocess.PIPE,
-            )
-            try:
-                # the script drops audio that comes in faster than real time
-                start = self.hass.loop.time()
-                for pos in range(0, len(sound), CHUNK):
-                    process.stdin.write(sound[pos : pos + CHUNK])
-                    wait = start + pos / 8000 - self.hass.loop.time()
-                    await asyncio.sleep(max(0, wait))
-                process.stdin.close()
-                async with asyncio.timeout(10):
-                    await process.wait()
-            except (OSError, TimeoutError) as err:
-                raise HomeAssistantError(
-                    translation_domain=DOMAIN, translation_key="cannot_connect"
-                ) from err
-            finally:
-                if process.returncode is None:
-                    process.terminate()
+        sound = await self.hass.async_add_executor_job(_chime)
+        await async_play(self.hass, self._entry, sound, self._entry.data[CONF_GAIN])
+
+
+class SentenceButton(PorchCallButton):
+    """Speak one fixed sentence at the door."""
+
+    _attr_icon = "mdi:message-text"
+
+    def __init__(self, entry: ConfigEntry, text: str) -> None:
+        """Initialize the button."""
+        key = hashlib.sha256(text.encode()).hexdigest()[:12]
+        super().__init__(entry, f"say_{key}")
+        self._text = text
+        self._attr_name = text if len(text) <= 60 else f"{text[:59]}…"
+
+    async def async_press(self) -> None:
+        """Speak the sentence."""
+        await async_say(self.hass, self._entry, self._text)
+
+
+class AssistantButton(PorchCallButton):
+    """Let the assistant think of something to say at the door."""
+
+    _attr_translation_key = "assistant"
+    _attr_icon = "mdi:account-voice"
+
+    def __init__(self, entry: ConfigEntry) -> None:
+        """Initialize the button."""
+        super().__init__(entry, "assistant")
+
+    @property
+    def available(self) -> bool:
+        """Return whether the assistant is turned on."""
+        return self._entry.runtime_data.assistant_on
+
+    async def async_added_to_hass(self) -> None:
+        """Follow the switch."""
+        await super().async_added_to_hass()
+        signal = SIGNAL_ASSISTANT.format(self._entry.entry_id)
+        self.async_on_remove(
+            async_dispatcher_connect(self.hass, signal, self.async_write_ha_state)
+        )
+
+    async def async_press(self) -> None:
+        """Speak what the assistant makes up."""
+        await async_ask_assistant(self.hass, self._entry, None, self._context)

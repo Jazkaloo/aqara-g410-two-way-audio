@@ -31,16 +31,48 @@
       "reconfigure_successful": "Gemt. Genstart Home Assistant for at bruge de nye indstillinger."
     }
   },
+  "options": {
+    "step": {
+      "init": {
+        "description": "**ADVARSEL: Assistenten må aldrig sige, at ingen er hjemme, at du er væk, eller hvornår du kommer tilbage. Så ved en indbrudstyv, hvornår han kan komme. PorchCall giver assistenten denne regel og blokerer almindelige formuleringer, men det er ingen garanti. Faste sætninger er det sikreste valg.**",
+        "data": {
+          "assistant": "Assistent (stemme og AI)",
+          "phrases": "Faste sætninger (hver får sin egen knap)",
+          "instructions": "Opgave til assistenten"
+        }
+      }
+    },
+    "error": {
+      "not_home": "En sætning må aldrig sige, at ingen er hjemme. Ret teksten."
+    }
+  },
   "entity": {
     "button": {
       "test_sound": {
         "name": "Testlyd"
+      },
+      "assistant": {
+        "name": "Lad assistenten tale"
+      }
+    },
+    "switch": {
+      "assistant": {
+        "name": "Assistent ved døren"
       }
     }
   },
   "exceptions": {
     "cannot_connect": {
       "message": "Dørklokken svarer ikke. Kontrollér adressen, og at dørklokken er tilsluttet strøm."
+    },
+    "not_home": {
+      "message": "En sætning må aldrig sige, at ingen er hjemme. Ret teksten."
+    },
+    "not_spoken": {
+      "message": "Dørklokken afspillede ikke lyden. Måske taler nogen allerede."
+    },
+    "assistant_failed": {
+      "message": "Assistenten gav ikke et brugbart svar."
     }
   },
   "issues": {

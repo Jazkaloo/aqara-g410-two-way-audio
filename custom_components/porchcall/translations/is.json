@@ -31,16 +31,48 @@
       "reconfigure_successful": "Vistað. Endurræstu Home Assistant til að nota nýju stillingarnar."
     }
   },
+  "options": {
+    "step": {
+      "init": {
+        "description": "**VIÐVÖRUN: Aðstoðarmaðurinn má aldrei segja að enginn sé heima, að þú sért að heiman eða hvenær þú kemur aftur. Þá veit innbrotsþjófur hvenær hann getur komið. PorchCall gefur aðstoðarmanninum þessa reglu og lokar á algengt orðalag, en það er engin trygging. Fastar setningar eru öruggasti kosturinn.**",
+        "data": {
+          "assistant": "Aðstoðarmaður (rödd og gervigreind)",
+          "phrases": "Fastar setningar (hver fær sinn hnapp)",
+          "instructions": "Verkefni aðstoðarmannsins"
+        }
+      }
+    },
+    "error": {
+      "not_home": "Setning má aldrei segja að enginn sé heima. Breyttu textanum."
+    }
+  },
   "entity": {
     "button": {
       "test_sound": {
         "name": "Prufuhljóð"
+      },
+      "assistant": {
+        "name": "Láta aðstoðarmanninn tala"
+      }
+    },
+    "switch": {
+      "assistant": {
+        "name": "Aðstoðarmaður við dyrnar"
       }
     }
   },
   "exceptions": {
     "cannot_connect": {
       "message": "Dyrabjallan svarar ekki. Athugaðu IP-töluna og hvort dyrabjallan sé tengd við rafmagn."
+    },
+    "not_home": {
+      "message": "Setning má aldrei segja að enginn sé heima. Breyttu textanum."
+    },
+    "not_spoken": {
+      "message": "Dyrabjallan spilaði ekki hljóðið. Kannski er einhver þegar að tala."
+    },
+    "assistant_failed": {
+      "message": "Aðstoðarmaðurinn gaf ekki nothæft svar."
     }
   },
   "issues": {

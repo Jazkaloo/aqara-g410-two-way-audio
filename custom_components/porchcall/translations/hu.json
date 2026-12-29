@@ -31,16 +31,48 @@
       "reconfigure_successful": "Mentve. Az új beállítások használatához indítsa újra a Home Assistantot."
     }
   },
+  "options": {
+    "step": {
+      "init": {
+        "description": "**FIGYELEM: az asszisztens soha nem mondhatja, hogy senki sincs otthon, hogy elmentél, vagy hogy mikor jössz vissza. Így egy betörő tudná, mikor jöhet. A PorchCall megadja ezt a szabályt az asszisztensnek, és letiltja a gyakori megfogalmazásokat, de ez nem garancia. A rögzített mondatok a legbiztonságosabbak.**",
+        "data": {
+          "assistant": "Asszisztens (hang és MI)",
+          "phrases": "Rögzített mondatok (mindegyik saját gombot kap)",
+          "instructions": "Feladat az asszisztensnek"
+        }
+      }
+    },
+    "error": {
+      "not_home": "Egy mondat soha nem mondhatja, hogy senki sincs otthon. Módosítsd a szöveget."
+    }
+  },
   "entity": {
     "button": {
       "test_sound": {
         "name": "Teszthang"
+      },
+      "assistant": {
+        "name": "Beszéljen az asszisztens"
+      }
+    },
+    "switch": {
+      "assistant": {
+        "name": "Asszisztens az ajtónál"
       }
     }
   },
   "exceptions": {
     "cannot_connect": {
       "message": "A csengő nem válaszol. Ellenőrizze a címet, és hogy a csengő hálózati áramot kap-e."
+    },
+    "not_home": {
+      "message": "Egy mondat soha nem mondhatja, hogy senki sincs otthon. Módosítsd a szöveget."
+    },
+    "not_spoken": {
+      "message": "A kapucsengő nem játszotta le a hangot. Talán már beszél valaki."
+    },
+    "assistant_failed": {
+      "message": "Az asszisztens nem adott használható választ."
     }
   },
   "issues": {

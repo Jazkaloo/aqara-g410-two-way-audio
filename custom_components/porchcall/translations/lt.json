@@ -31,16 +31,48 @@
       "reconfigure_successful": "Išsaugota. Paleiskite Home Assistant iš naujo, kad būtų naudojami nauji nustatymai."
     }
   },
+  "options": {
+    "step": {
+      "init": {
+        "description": "**ĮSPĖJIMAS: asistentas niekada neturi sakyti, kad nieko nėra namuose, kad esate išvykę ar kada grįšite. Taip vagis žinotų, kada ateiti. PorchCall duoda asistentui šią taisyklę ir blokuoja įprastas formuluotes, bet tai nėra garantija. Fiksuoti sakiniai yra saugiausias pasirinkimas.**",
+        "data": {
+          "assistant": "Asistentas (balsas ir DI)",
+          "phrases": "Fiksuoti sakiniai (kiekvienas turi savo mygtuką)",
+          "instructions": "Užduotis asistentui"
+        }
+      }
+    },
+    "error": {
+      "not_home": "Sakinys niekada neturi sakyti, kad nieko nėra namuose. Pakeiskite tekstą."
+    }
+  },
   "entity": {
     "button": {
       "test_sound": {
         "name": "Bandomasis garsas"
+      },
+      "assistant": {
+        "name": "Leisti asistentui kalbėti"
+      }
+    },
+    "switch": {
+      "assistant": {
+        "name": "Asistentas prie durų"
       }
     }
   },
   "exceptions": {
     "cannot_connect": {
       "message": "Durų skambutis neatsako. Patikrinkite adresą ir ar durų skambutis prijungtas prie elektros tinklo."
+    },
+    "not_home": {
+      "message": "Sakinys niekada neturi sakyti, kad nieko nėra namuose. Pakeiskite tekstą."
+    },
+    "not_spoken": {
+      "message": "Durų skambutis nepaleido garso. Galbūt kažkas jau kalba."
+    },
+    "assistant_failed": {
+      "message": "Asistentas nepateikė tinkamo atsakymo."
     }
   },
   "issues": {
