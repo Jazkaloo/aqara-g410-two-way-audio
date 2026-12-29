@@ -11,6 +11,8 @@ Talk with the visitor at your **Aqara Doorbell Camera Hub G410** from a Home Ass
 
 > **Status: early version.** It works for us, tested on one G410. Use it at your own risk. This project is not affiliated with or endorsed by Aqara.
 
+> **Wired power is required.** PorchCall does not work when the G410 runs on batteries, because the doorbell then has no RTSP stream.
+
 ## What it does
 
 - A talk button for your dashboard: tap to start, tap again to stop.
@@ -39,7 +41,8 @@ The Aqara G400 is said to use the same voice protocol, but we have not tested it
 
 - Home Assistant 2026.11 or newer, opened over **https** (browsers only allow the microphone there)
 - [WebRTC Camera](https://github.com/AlexxIT/WebRTC) by AlexxIT, using its own go2rtc (not an external go2rtc server)
-- RTSP enabled for the doorbell in the Aqara app
+- The doorbell on **wired power**, not on batteries
+- RTSP enabled for the doorbell in the Aqara app (only possible on wired power)
 - A fixed IP address for the doorbell
 
 ## Installation
@@ -91,7 +94,7 @@ The card uses the STUN and TURN servers that Home Assistant offers. With a TURN 
 - **Start with Test sound.** If you hear it at the door, the doorbell and the address are fine.
 - **Your voice is distorted at the door:** lower the volume of the integration (*Reconfigure*) or the speaker volume in the Aqara app.
 - **"Doorbell not reachable":** open Repairs, check the address, and restart Home Assistant.
-- **You do not hear the visitor:** the button shows the reason in brackets. Check that the camera has sound in Home Assistant.
+- **You do not hear the visitor:** the button shows the reason in brackets. Check that the doorbell is on wired power. Check that the camera has sound in Home Assistant.
 - **Log:** `custom_components/porchcall/porchcall.log` contains times and levels, never audio. *Download diagnostics* on the integration page includes the last lines, without the address of the doorbell.
 
 ## Limitations
@@ -99,7 +102,7 @@ The card uses the STUN and TURN servers that Home Assistant offers. With a TURN 
 - One call at a time for each doorbell.
 - Telephone quality: the microphone goes to the doorbell as 8 kHz audio.
 - An iPhone does not let a web page change the volume, so the sound of the visitor is muted briefly while your own echo comes back.
-- Without mains power the doorbell is not always reachable.
+- Does not work on batteries. If the wired power fails and the doorbell switches to its batteries, PorchCall stops working until the power is back.
 
 ## How it works
 
