@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Jazkaloo/aqara-g410-two-way-audio/main/custom_components/porchcall/brand/dark_logo@2x.png">
+  <img src="https://raw.githubusercontent.com/Jazkaloo/aqara-g410-two-way-audio/main/custom_components/porchcall/brand/logo@2x.png" alt="PorchCall" width="400">
+</picture>
+
 # PorchCall
 
 **Two-way audio for the Aqara G410 in Home Assistant**
