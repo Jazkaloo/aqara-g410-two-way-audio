@@ -1,0 +1,144 @@
+# PorchCall
+
+**Two-way audio for the Aqara G410 in Home Assistant**
+
+Talk with the visitor at your **Aqara Doorbell Camera Hub G410** from a Home Assistant dashboard. You hear the visitor and the visitor hears you, **at the same time**. No push-to-talk and no Aqara cloud.
+
+> **Status: early version.** It works for us, tested on one G410. Use it at your own risk. This project is not affiliated with or endorsed by Aqara.
+
+## What it does
+
+- A talk button for your dashboard: tap to start, tap again to stop.
+- Both directions stay open. The card reduces howling, and the echo you get because the doorbell hears its own speaker.
+- Works away from home too, if Home Assistant has a TURN server (see below).
+- A **test sound** button, so you can check the speaker without a phone.
+- Speaks 43 European languages and variants.
+- Reconnects the sound of the visitor by itself when it drops.
+- Drops old audio after a network hiccup, so your voice does not stay behind for the rest of the call.
+
+## Tested with
+
+| | |
+|---|---|
+| Doorbell | Aqara G410 on mains power |
+| Phones | iPhone 17 with iOS 27, Oppo with ColorOS 15 |
+| Networks | home Wi-Fi and mobile internet |
+| Home Assistant | 2026.12.3 (Home Assistant OS) |
+| WebRTC Camera | 3.7.1 (go2rtc 1.10.0) |
+
+The call itself was tested with these phones when the script and the card were still installed by hand. The Marketplace package around them is newer and has only been tested in a test setup with a simulated doorbell so far.
+
+The Aqara G400 is said to use the same voice protocol, but we have not tested it. Reports are welcome.
+
+## Requirements
+
+- Home Assistant 2026.11 or newer, opened over **https** (browsers only allow the microphone there)
+- [WebRTC Camera](https://github.com/AlexxIT/WebRTC) by AlexxIT, using its own go2rtc (not an external go2rtc server)
+- RTSP enabled for the doorbell in the Aqara app
+- A fixed IP address for the doorbell
+
+## Installation
+
+1. **Camera.** Add the integration *Generic Camera* with the stream address of your doorbell: `rtsp://USER:PASSWORD@192.168.1.50:8554/ch1`. User name and password are in the Aqara app. This camera provides the sound of the visitor.
+2. **WebRTC Camera.** Install it from the Marketplace (*Settings > Marketplace*), and restart Home Assistant.
+3. **PorchCall.** Open it in the Marketplace with this button, download it and restart Home Assistant.
+
+   [![Open in the Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=Jazkaloo&repository=aqara-g410-two-way-audio&category=integration)
+
+   Or do it by hand: in the Marketplace choose *Add from link*, and enter `https://github.com/Jazkaloo/aqara-g410-two-way-audio` with type *Integration*.
+4. Go to *Settings > Devices & services > Add integration*, choose **PorchCall** and enter the IP address of the doorbell. Do you have more than one doorbell? Add the integration again for each of them.
+5. Press **Test sound** on the device page. You should hear two tones at the door.
+6. Add *WebRTC Camera* under *Devices & services* if you have not done that yet, and restart Home Assistant once more.
+7. Add the card **PorchCall button** to your dashboard and choose the camera from step 1.
+
+If anything is missing, you will see it under *Settings > System > Repairs*.
+
+**You already have a `go2rtc.yaml`?** The integration never changes a file it did not make. Repairs then shows what you have to add.
+
+**External go2rtc or Frigate?** Not tested. Copy `talk.py` to a place where that go2rtc can read it, use that path in the line from Repairs, and make sure Python 3 and FFmpeg are available there.
+
+## The card
+
+```yaml
+type: custom:porchcall-card
+camera: camera.front_door
+```
+
+| Option | Default | Meaning |
+|---|---|---|
+| `camera` | | camera with the sound of the visitor; without it you can talk but not listen |
+| `name` | Talk to the visitor | text on the button |
+| `language` | language of your profile | language code, for example `en` or `nl` |
+| `max_seconds` | `60` | stops the call after this time (5 to 170) |
+| `damping` | `true` | reduces howling and echo |
+| `show_level` | `false` | shows the level of the visitor, with ↓ while echo is reduced |
+| `timer` | | timer that starts again when a call connects |
+| `stream` | `porchcall` | the doorbell to talk to; a second doorbell is `porchcall_2` |
+
+[`examples/dashboard.yaml`](examples/dashboard.yaml) shows video and button together, visible only while a timer runs. [`examples/notification.yaml`](examples/notification.yaml) opens that dashboard when you tap a notification.
+
+## Away from home
+
+The card uses the STUN and TURN servers that Home Assistant offers. With a TURN server, for example the one of Home Assistant Link, you do not have to open a port in your router. Without one, calls may only work at home.
+
+## If something is wrong
+
+- **Start with Test sound.** If you hear it at the door, the doorbell and the address are fine.
+- **Your voice is distorted at the door:** lower the volume of the integration (*Reconfigure*) or the speaker volume in the Aqara app.
+- **"Doorbell not reachable":** open Repairs, check the address, and restart Home Assistant.
+- **You do not hear the visitor:** the button shows the reason in brackets. Check that the camera has sound in Home Assistant.
+- **Log:** `custom_components/porchcall/porchcall.log` contains times and levels, never audio. *Download diagnostics* on the integration page includes the last lines, without the address of the doorbell.
+
+## Limitations
+
+- One call at a time for each doorbell.
+- Telephone quality: the microphone goes to the doorbell as 8 kHz audio.
+- An iPhone does not let a web page change the volume, so the sound of the visitor is muted briefly while your own echo comes back.
+- Without mains power the doorbell is not always reachable.
+
+## How it works
+
+```
+microphone > card > WebRTC > go2rtc > talk.py > ffmpeg > doorbell speaker
+doorbell microphone > RTSP > camera in Home Assistant > WebRTC > card
+```
+
+The voice channel of the doorbell runs on your own network: control on TCP 54324, audio as RTP with AAC (ADTS, 16 kHz) on UDP 54323. `talk.py` describes the packets.
+
+## Developers
+
+- **[Jazkaloo](https://github.com/Jazkaloo)**: idea, requirements and testing at a real front door
+- **Claude**, the AI assistant by [Anthropic](https://www.anthropic.com): code and documentation
+
+## Built on the work of
+
+- **[Manama2011](https://github.com/Manama2011)**: [aqara-g400-g410-gegensprechen](https://github.com/Manama2011/aqara-g400-g410-gegensprechen) (MIT). Our script and card started as a rework of this project.
+- **[absent42](https://github.com/absent42)**: [aqara-doorbell](https://github.com/absent42/aqara-doorbell) (MIT). Worked out and published the voice protocol of the doorbell.
+- **[AlexxIT](https://github.com/AlexxIT)**: [WebRTC Camera](https://github.com/AlexxIT/WebRTC) and [go2rtc](https://github.com/AlexxIT/go2rtc), which carry the calls. They are not included here, you install them separately.
+
+## Related projects
+
+Others work on talking through Aqara doorbells too. We did not use their code, but one of these may suit you better:
+
+- [Aqara Talk](https://github.com/fszalaj/aqara-talk) by [fszalaj](https://github.com/fszalaj): two-way audio for the G410, with Frigate or go2rtc and existing camera cards. The better choice if you use Frigate
+- [Aqara Camera 2-Way Audio](https://github.com/absent42/Aqara-Camera-2-Way-Audio) by [absent42](https://github.com/absent42): integration for several Aqara cameras
+- [Doorbell Talk Card](https://github.com/eisi484/doorbell-talk-card) by [eisi484](https://github.com/eisi484): live view with a push-to-talk button, tested with a G410
+- [Speakeasy](https://github.com/petrouv/ha-speakeasy-card) by [petrouv](https://github.com/petrouv): doorbell and intercom card with push-to-talk
+
+## Join in
+
+Collaborators are welcome, and everybody who has worked on Aqara two-way audio before is warmly invited. You can help with:
+
+- testing on a G400, or on other phones and browsers
+- better sound: less echo and less delay
+- translations: they were made by Claude and have not been checked by native speakers yet. Corrections are very welcome
+
+Open an [issue](https://github.com/Jazkaloo/aqara-g410-two-way-audio/issues) to report a result or an idea, or send a pull request. Would you like to help maintain the project? Say so in an issue.
+
+Please never post your RTSP password or a stream address that contains it.
+
+The people and projects named above do not endorse or support this project.
+
+## License
+
+MIT, see [LICENSE](LICENSE).

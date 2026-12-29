@@ -1,0 +1,60 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "description": "Introdueix l'adreça IP local del timbre. Assigna al timbre una adreça fixa al teu encaminador.",
+        "data": {
+          "host": "Adreça IP",
+          "gain": "Volum al timbre"
+        },
+        "data_description": {
+          "gain": "Abaixa'l si la teva veu sona distorsionada a la porta."
+        }
+      },
+      "reconfigure": {
+        "description": "Introdueix l'adreça IP local del timbre. Assigna al timbre una adreça fixa al teu encaminador.",
+        "data": {
+          "host": "Adreça IP",
+          "gain": "Volum al timbre"
+        },
+        "data_description": {
+          "gain": "Abaixa'l si la teva veu sona distorsionada a la porta."
+        }
+      }
+    },
+    "error": {
+      "invalid_host": "No és una adreça IP local vàlida.",
+      "cannot_connect": "El timbre no respon. Comprova l'adreça i que el timbre estigui connectat al corrent."
+    },
+    "abort": {
+      "already_configured": "Aquest timbre ja està configurat.",
+      "reconfigure_successful": "Desat. Reinicia Home Assistant per utilitzar la nova configuració."
+    }
+  },
+  "entity": {
+    "button": {
+      "test_sound": {
+        "name": "So de prova"
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_connect": {
+      "message": "El timbre no respon. Comprova l'adreça i que el timbre estigui connectat al corrent."
+    }
+  },
+  "issues": {
+    "webrtc_missing": {
+      "title": "Falta WebRTC Camera",
+      "description": "El botó per parlar necessita la integració WebRTC Camera d'AlexxIT. Instal·la-la des de Marketplace, afegeix-la i reinicia Home Assistant."
+    },
+    "manual_config": {
+      "title": "Afegeix una línia a go2rtc",
+      "description": "Afegeix això sota `streams:` a la configuració de go2rtc. Si té una llista `allow_paths`, afegeix-hi `python3`. Després reinicia Home Assistant.\n\n```yaml\n{line}\n```"
+    },
+    "restart_required": {
+      "title": "Reinicia Home Assistant",
+      "description": "El botó per parlar funciona després de reiniciar."
+    }
+  }
+}

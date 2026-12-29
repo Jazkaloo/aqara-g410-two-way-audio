@@ -1,0 +1,291 @@
+#!/usr/bin/env python3
+"""Talk through the Aqara G410 doorbell: go2rtc -> this script -> doorbell speaker.
+
+go2rtc starts this script when someone taps the talk button and delivers the microphone on
+stdin as G.711 A-law, 8 kHz, mono. ffmpeg turns that into AAC-LC (ADTS, 16 kHz), which goes
+to the local voice channel of the doorbell:
+  control  TCP 54324: FE EF | type (1) | length (2) | payload | CRC-16 (2)
+                      type 0 = start, 1 = stop, 2 = ack, 3 = heartbeat
+  audio    UDP 54323: RTP, payload type 97, one ADTS frame per packet
+
+Usage: talk.py <private IPv4 address of the doorbell> [gain, default 4.0]
+Log:   porchcall.log next to this script (times and levels only, never audio)
+
+MIT License, see LICENSE. Based on klingel_sprechen.py, Copyright (c) 2026 Manama2011
+(github.com/Manama2011/aqara-g400-g410-gegensprechen), and the protocol research of absent42
+(github.com/absent42/aqara-doorbell), Copyright (c) 2025-2026 Dan Gibson.
+Developed by Jazkaloo and Claude (Anthropic).
+"""
+import ipaddress
+import os
+import random
+import select
+import signal
+import socket
+import struct
+import subprocess
+import sys
+import threading
+import time
+
+CONTROL_PORT, AUDIO_PORT = 54324, 54323
+START, STOP, ACK, HEARTBEAT = 0, 1, 2, 3
+SILENCE_S = 10     # close the voice session after this long without audio
+MAX_S = 180        # safety stop
+RETRY_S = 1.0      # pause between connection attempts
+BEHIND_S = 0.20    # further behind than this: catch up by dropping old audio
+CAUGHT_UP_S = 0.04
+LOG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "porchcall.log")
+
+
+def log(text):
+    try:
+        if os.path.exists(LOG) and os.path.getsize(LOG) > 200_000:
+            os.replace(LOG, LOG + ".1")
+        with open(LOG, "a", encoding="utf-8") as f:
+            f.write("%s [%d] %s\n" % (time.strftime("%Y-%m-%d %H:%M:%S"), os.getpid(), text))
+    except OSError:
+        pass
+
+
+def crc16(data):
+    c = 0xFFFF
+    for b in data:
+        c ^= b
+        for _ in range(8):
+            c = (c >> 1) ^ 0x8408 if c & 1 else c >> 1
+    return (~c) & 0xFFFF
+
+
+def packet(kind, value):
+    body = struct.pack(">BHQ", kind, 8, value)
+    return b"\xFE\xEF" + body + struct.pack(">H", crc16(body))
+
+
+def alaw_level(a):
+    a ^= 0x55
+    t, seg = (a & 0x0F) << 4, (a & 0x70) >> 4
+    return t + 8 if seg == 0 else (t + 0x108) << (seg - 1)
+
+
+LEVEL = [alaw_level(i) for i in range(256)]
+
+
+class Session:
+    """One voice session: TCP for control and heartbeats, UDP for audio."""
+
+    def __init__(self, ip):
+        self.ip = ip
+        self.id = int(time.time() * 1000)
+        self.ssrc = random.randint(1, 0x7FFFFFFF)
+        self.seq = 0
+        self.dead = False
+        self.lock = threading.Lock()
+        self.done = threading.Event()
+        self.udp = None
+        self.tcp = socket.create_connection((ip, CONTROL_PORT), timeout=2)
+        try:
+            self.tcp.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+            self._request(START)
+            self.udp = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        except OSError:
+            self.tcp.close()
+            raise
+        threading.Thread(target=self._heartbeats, daemon=True).start()
+
+    def _read(self, n):
+        data = b""
+        while len(data) < n:
+            part = self.tcp.recv(n - len(data))
+            if not part:
+                raise OSError("doorbell closed the connection")
+            data += part
+        return data
+
+    def _request(self, kind):
+        """Send a packet and wait for the ack, even if it arrives in pieces."""
+        with self.lock:
+            self.tcp.sendall(packet(kind, self.id))
+            for _ in range(5):
+                header = self._read(5)
+                if header[:2] != b"\xFE\xEF":
+                    raise OSError("unexpected reply from the doorbell")
+                length = struct.unpack(">H", header[3:5])[0]
+                if length > 1024:
+                    raise OSError("unexpected reply from the doorbell")
+                payload = self._read(length + 2)
+                if header[2] == ACK:
+                    if length < 1 or payload[0] != 0:
+                        raise OSError("doorbell refuses the voice session (maybe someone else is talking)")
+                    return
+            raise OSError("no ack from the doorbell")
+
+    def _heartbeats(self):
+        errors = 0
+        while not self.done.wait(5):
+            try:
+                self._request(HEARTBEAT)
+                errors = 0
+            except socket.timeout:
+                errors += 1
+            except OSError:
+                errors = 3
+            if errors >= 3:
+                self.dead = True
+                return
+
+    def send(self, frame):
+        header = struct.pack(">BBHII", 0x80, 97, self.seq & 0xFFFF, (self.seq * 1024) & 0xFFFFFFFF, self.ssrc)
+        self.seq += 1
+        try:
+            self.udp.sendto(header + frame, (self.ip, AUDIO_PORT))
+        except OSError:
+            pass
+
+    def close(self):
+        self.done.set()
+        try:
+            if self.lock.acquire(timeout=1):
+                try:
+                    self.tcp.sendall(packet(STOP, self.id))
+                finally:
+                    self.lock.release()
+        except OSError:
+            pass
+        for s in (self.tcp, self.udp):
+            if s:
+                s.close()
+
+
+class Finished(Exception):
+    pass
+
+
+def main():
+    if len(sys.argv) < 2:
+        sys.exit(__doc__)
+    try:
+        ip = ipaddress.IPv4Address(sys.argv[1])
+        gain = float(sys.argv[2]) if len(sys.argv) > 2 else 4.0
+    except ValueError as err:
+        sys.exit("Invalid argument: %s" % err)
+    if not ip.is_private or not 0.1 <= gain <= 10:
+        sys.exit("Give a private IPv4 address and a gain between 0.1 and 10")
+    ip = str(ip)
+
+    def stop(*_):
+        signal.signal(signal.SIGTERM, signal.SIG_IGN)
+        raise Finished("stopped by go2rtc")
+
+    signal.signal(signal.SIGTERM, stop)
+
+    # The limiter prevents clipping: the audio is amplified a lot first.
+    ff = subprocess.Popen(
+        ["ffmpeg", "-hide_banner", "-loglevel", "error", "-fflags", "nobuffer", "-flags", "low_delay",
+         "-probesize", "32", "-analyzeduration", "0", "-f", "alaw", "-ar", "8000", "-ac", "1", "-i", "pipe:0",
+         "-af", "highpass=f=120,volume=%.2f,alimiter=limit=0.7:level=disabled" % gain,
+         "-c:a", "aac", "-profile:a", "aac_low", "-b:a", "32k", "-ar", "16000", "-ac", "1",
+         "-flush_packets", "1", "-f", "adts", "pipe:1"],
+        stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, bufsize=0,
+        start_new_session=True)  # so the stop signal of go2rtc only reaches this script
+    st = {"session": None, "frames": 0, "bytes": 0, "peak": 0}
+    warm = threading.Event()
+
+    def forward():
+        buf = bytearray()
+        while True:
+            chunk = ff.stdout.read(4096)
+            if not chunk:
+                return
+            warm.set()
+            buf += chunk
+            while len(buf) >= 7:
+                n = ((buf[3] & 0x03) << 11) | (buf[4] << 3) | (buf[5] >> 5)
+                if buf[0] != 0xFF or (buf[1] & 0xF0) != 0xF0 or n < 7:
+                    del buf[0]
+                    continue
+                if len(buf) < n:
+                    break
+                session = st["session"]
+                if session and not session.dead:
+                    session.send(bytes(buf[:n]))
+                    st["frames"] += 1
+                del buf[:n]
+
+    reader = threading.Thread(target=forward, daemon=True)
+    reader.start()
+    started, next_try, reason = time.monotonic(), 0.0, "microphone off"
+    clock, catching_up, dropped = 0.0, False, 0
+
+    def close_session():
+        session, st["session"] = st["session"], None
+        if session:
+            session.close()
+
+    try:
+        # warm up ffmpeg with silence, otherwise its start-up time stays as delay for the whole call
+        ff.stdin.write(b"\xD5" * 2400)
+        warm.wait(2)
+        while True:
+            if time.monotonic() - started > MAX_S:
+                raise Finished("maximum duration reached")
+            if not select.select([0], [], [], SILENCE_S)[0]:
+                close_session()
+                continue
+            data = os.read(0, 320)
+            if not data:
+                break
+            if st["session"] and st["session"].dead:
+                log("connection to the doorbell lost, reconnecting")
+                close_session()
+            if st["session"] is None:
+                if time.monotonic() < next_try:
+                    continue
+                try:
+                    st["session"] = Session(ip)
+                    log("voice session open")
+                    # audio that arrived while opening is already too old
+                    while data and select.select([0], [], [], 0)[0]:
+                        data = os.read(0, 4096)
+                        dropped += len(data)
+                    clock, catching_up = 0.0, False
+                    continue
+                except OSError as err:
+                    next_try = time.monotonic() + RETRY_S
+                    log("no voice session: %s" % err)
+                    continue
+            # The doorbell plays everything back to back. A burst after a network hiccup would
+            # otherwise stay as extra delay for the rest of the call.
+            now = time.monotonic()
+            clock = max(clock, now)
+            if clock - now > BEHIND_S:
+                catching_up = True
+            elif clock - now <= CAUGHT_UP_S:
+                catching_up = False
+            if catching_up:
+                dropped += len(data)
+                continue
+            clock += len(data) / 8000.0
+            st["bytes"] += len(data)
+            st["peak"] = max(st["peak"], max(LEVEL[b] for b in data))
+            ff.stdin.write(data)
+    except Finished as e:
+        reason = str(e)
+    except OSError as e:
+        reason = "error: %s" % e
+    finally:
+        signal.signal(signal.SIGTERM, signal.SIG_IGN)
+        try:
+            ff.stdin.close()   # still send the last words
+            ff.wait(timeout=1)
+        except (OSError, subprocess.TimeoutExpired):
+            ff.kill()
+        reader.join(timeout=1)
+        time.sleep(0.2)
+        close_session()
+        log("done (%s): %.1f s audio, %.1f s dropped to catch up, %d frames, peak %d %%"
+            % (reason, st["bytes"] / 8000.0, dropped / 8000.0, st["frames"], st["peak"] * 100 // 32256))
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,60 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "description": "Kapı zilinin yerel IP adresini girin. Yönlendiricinizde kapı ziline sabit bir adres verin.",
+        "data": {
+          "host": "IP adresi",
+          "gain": "Kapı zilindeki ses düzeyi"
+        },
+        "data_description": {
+          "gain": "Sesiniz kapıda bozuk çıkıyorsa düşürün."
+        }
+      },
+      "reconfigure": {
+        "description": "Kapı zilinin yerel IP adresini girin. Yönlendiricinizde kapı ziline sabit bir adres verin.",
+        "data": {
+          "host": "IP adresi",
+          "gain": "Kapı zilindeki ses düzeyi"
+        },
+        "data_description": {
+          "gain": "Sesiniz kapıda bozuk çıkıyorsa düşürün."
+        }
+      }
+    },
+    "error": {
+      "invalid_host": "Bu geçerli bir yerel IP adresi değil.",
+      "cannot_connect": "Kapı zili yanıt vermiyor. Adresi ve kapı zilinin elektriğe bağlı olduğunu kontrol edin."
+    },
+    "abort": {
+      "already_configured": "Bu kapı zili zaten ayarlanmış.",
+      "reconfigure_successful": "Kaydedildi. Yeni ayarları kullanmak için Home Assistant'ı yeniden başlatın."
+    }
+  },
+  "entity": {
+    "button": {
+      "test_sound": {
+        "name": "Test sesi"
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_connect": {
+      "message": "Kapı zili yanıt vermiyor. Adresi ve kapı zilinin elektriğe bağlı olduğunu kontrol edin."
+    }
+  },
+  "issues": {
+    "webrtc_missing": {
+      "title": "WebRTC Camera eksik",
+      "description": "Konuşma düğmesi, AlexxIT'in WebRTC Camera entegrasyonunu gerektirir. Marketplace'ten yükleyin, ekleyin ve Home Assistant'ı yeniden başlatın."
+    },
+    "manual_config": {
+      "title": "go2rtc'ye bir satır ekleyin",
+      "description": "Bunu go2rtc yapılandırmanızda `streams:` altına ekleyin. Bir `allow_paths` listesi varsa oraya `python3` ekleyin. Ardından Home Assistant'ı yeniden başlatın.\n\n```yaml\n{line}\n```"
+    },
+    "restart_required": {
+      "title": "Home Assistant'ı yeniden başlatın",
+      "description": "Konuşma düğmesi yeniden başlattıktan sonra çalışır."
+    }
+  }
+}

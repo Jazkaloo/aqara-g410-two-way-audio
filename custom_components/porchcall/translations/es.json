@@ -1,0 +1,60 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "description": "Introduce la dirección IP local del timbre. Asigna al timbre una dirección fija en tu router.",
+        "data": {
+          "host": "Dirección IP",
+          "gain": "Volumen en el timbre"
+        },
+        "data_description": {
+          "gain": "Bájalo si tu voz suena distorsionada en la puerta."
+        }
+      },
+      "reconfigure": {
+        "description": "Introduce la dirección IP local del timbre. Asigna al timbre una dirección fija en tu router.",
+        "data": {
+          "host": "Dirección IP",
+          "gain": "Volumen en el timbre"
+        },
+        "data_description": {
+          "gain": "Bájalo si tu voz suena distorsionada en la puerta."
+        }
+      }
+    },
+    "error": {
+      "invalid_host": "No es una dirección IP local válida.",
+      "cannot_connect": "El timbre no responde. Comprueba la dirección y que el timbre esté conectado a la corriente."
+    },
+    "abort": {
+      "already_configured": "Este timbre ya está configurado.",
+      "reconfigure_successful": "Guardado. Reinicia Home Assistant para usar los nuevos ajustes."
+    }
+  },
+  "entity": {
+    "button": {
+      "test_sound": {
+        "name": "Sonido de prueba"
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_connect": {
+      "message": "El timbre no responde. Comprueba la dirección y que el timbre esté conectado a la corriente."
+    }
+  },
+  "issues": {
+    "webrtc_missing": {
+      "title": "Falta WebRTC Camera",
+      "description": "El botón para hablar necesita la integración WebRTC Camera de AlexxIT. Instálala desde Marketplace, añádela y reinicia Home Assistant."
+    },
+    "manual_config": {
+      "title": "Añade una línea a go2rtc",
+      "description": "Añade esto debajo de `streams:` en tu configuración de go2rtc. Si tiene una lista `allow_paths`, añade `python3` en ella. Después reinicia Home Assistant.\n\n```yaml\n{line}\n```"
+    },
+    "restart_required": {
+      "title": "Reinicia Home Assistant",
+      "description": "El botón para hablar funciona después de reiniciar."
+    }
+  }
+}

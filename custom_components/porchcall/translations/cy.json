@@ -1,0 +1,60 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "description": "Rhowch gyfeiriad IP lleol cloch y drws. Rhowch gyfeiriad sefydlog i'r gloch yn eich llwybrydd.",
+        "data": {
+          "host": "Cyfeiriad IP",
+          "gain": "Lefel sain wrth gloch y drws"
+        },
+        "data_description": {
+          "gain": "Gostyngwch hi os yw eich llais yn swnio'n aflunaidd wrth y drws."
+        }
+      },
+      "reconfigure": {
+        "description": "Rhowch gyfeiriad IP lleol cloch y drws. Rhowch gyfeiriad sefydlog i'r gloch yn eich llwybrydd.",
+        "data": {
+          "host": "Cyfeiriad IP",
+          "gain": "Lefel sain wrth gloch y drws"
+        },
+        "data_description": {
+          "gain": "Gostyngwch hi os yw eich llais yn swnio'n aflunaidd wrth y drws."
+        }
+      }
+    },
+    "error": {
+      "invalid_host": "Nid yw hwn yn gyfeiriad IP lleol dilys.",
+      "cannot_connect": "Nid yw cloch y drws yn ateb. Gwiriwch y cyfeiriad a bod y gloch wedi'i chysylltu â'r prif gyflenwad trydan."
+    },
+    "abort": {
+      "already_configured": "Mae'r gloch drws hon eisoes wedi'i gosod.",
+      "reconfigure_successful": "Wedi'i gadw. Ailgychwynnwch Home Assistant i ddefnyddio'r gosodiadau newydd."
+    }
+  },
+  "entity": {
+    "button": {
+      "test_sound": {
+        "name": "Sain brawf"
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_connect": {
+      "message": "Nid yw cloch y drws yn ateb. Gwiriwch y cyfeiriad a bod y gloch wedi'i chysylltu â'r prif gyflenwad trydan."
+    }
+  },
+  "issues": {
+    "webrtc_missing": {
+      "title": "Mae WebRTC Camera ar goll",
+      "description": "Mae angen integreiddiad WebRTC Camera gan AlexxIT ar y botwm siarad. Gosodwch ef o Marketplace, ychwanegwch ef ac ailgychwynnwch Home Assistant."
+    },
+    "manual_config": {
+      "title": "Ychwanegwch un llinell at go2rtc",
+      "description": "Ychwanegwch hyn o dan `streams:` yn eich ffurfweddiad go2rtc. Os oes ynddo restr `allow_paths`, ychwanegwch `python3` ati. Yna ailgychwynnwch Home Assistant.\n\n```yaml\n{line}\n```"
+    },
+    "restart_required": {
+      "title": "Ailgychwynnwch Home Assistant",
+      "description": "Mae'r botwm siarad yn gweithio ar ôl ailgychwyn."
+    }
+  }
+}

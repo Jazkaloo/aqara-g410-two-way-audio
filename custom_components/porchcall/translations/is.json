@@ -1,0 +1,60 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "description": "Sláðu inn staðbundna IP-tölu dyrabjöllunnar. Gefðu dyrabjöllunni fasta IP-tölu í beininum.",
+        "data": {
+          "host": "IP-tala",
+          "gain": "Hljóðstyrkur við dyrabjölluna"
+        },
+        "data_description": {
+          "gain": "Lækkaðu ef röddin þín hljómar bjöguð við dyrnar."
+        }
+      },
+      "reconfigure": {
+        "description": "Sláðu inn staðbundna IP-tölu dyrabjöllunnar. Gefðu dyrabjöllunni fasta IP-tölu í beininum.",
+        "data": {
+          "host": "IP-tala",
+          "gain": "Hljóðstyrkur við dyrabjölluna"
+        },
+        "data_description": {
+          "gain": "Lækkaðu ef röddin þín hljómar bjöguð við dyrnar."
+        }
+      }
+    },
+    "error": {
+      "invalid_host": "Þetta er ekki gild staðbundin IP-tala.",
+      "cannot_connect": "Dyrabjallan svarar ekki. Athugaðu IP-töluna og hvort dyrabjallan sé tengd við rafmagn."
+    },
+    "abort": {
+      "already_configured": "Þessi dyrabjalla er þegar uppsett.",
+      "reconfigure_successful": "Vistað. Endurræstu Home Assistant til að nota nýju stillingarnar."
+    }
+  },
+  "entity": {
+    "button": {
+      "test_sound": {
+        "name": "Prufuhljóð"
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_connect": {
+      "message": "Dyrabjallan svarar ekki. Athugaðu IP-töluna og hvort dyrabjallan sé tengd við rafmagn."
+    }
+  },
+  "issues": {
+    "webrtc_missing": {
+      "title": "WebRTC Camera vantar",
+      "description": "Talhnappurinn þarf samþættinguna WebRTC Camera frá AlexxIT. Settu hana upp frá Marketplace, bættu henni við og endurræstu Home Assistant."
+    },
+    "manual_config": {
+      "title": "Bættu einni línu við go2rtc",
+      "description": "Bættu þessu við undir `streams:` í go2rtc-stillingunum. Ef þar er listi `allow_paths` skaltu bæta `python3` við hann. Endurræstu síðan Home Assistant.\n\n```yaml\n{line}\n```"
+    },
+    "restart_required": {
+      "title": "Endurræstu Home Assistant",
+      "description": "Talhnappurinn virkar eftir endurræsingu."
+    }
+  }
+}

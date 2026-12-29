@@ -1,0 +1,60 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "description": "Anna ovikellon paikallinen IP-osoite. Anna ovikellolle kiinteä osoite reitittimessä.",
+        "data": {
+          "host": "IP-osoite",
+          "gain": "Äänenvoimakkuus ovikellossa"
+        },
+        "data_description": {
+          "gain": "Pienennä, jos äänesi kuulostaa ovella säröiseltä."
+        }
+      },
+      "reconfigure": {
+        "description": "Anna ovikellon paikallinen IP-osoite. Anna ovikellolle kiinteä osoite reitittimessä.",
+        "data": {
+          "host": "IP-osoite",
+          "gain": "Äänenvoimakkuus ovikellossa"
+        },
+        "data_description": {
+          "gain": "Pienennä, jos äänesi kuulostaa ovella säröiseltä."
+        }
+      }
+    },
+    "error": {
+      "invalid_host": "Tämä ei ole kelvollinen paikallinen IP-osoite.",
+      "cannot_connect": "Ovikello ei vastaa. Tarkista osoite ja että ovikello on kytketty verkkovirtaan."
+    },
+    "abort": {
+      "already_configured": "Tämä ovikello on jo määritetty.",
+      "reconfigure_successful": "Tallennettu. Käynnistä Home Assistant uudelleen ottaaksesi uudet asetukset käyttöön."
+    }
+  },
+  "entity": {
+    "button": {
+      "test_sound": {
+        "name": "Testiääni"
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_connect": {
+      "message": "Ovikello ei vastaa. Tarkista osoite ja että ovikello on kytketty verkkovirtaan."
+    }
+  },
+  "issues": {
+    "webrtc_missing": {
+      "title": "WebRTC Camera puuttuu",
+      "description": "Puhepainike tarvitsee AlexxIT:n WebRTC Camera -integraation. Asenna se Marketplacesta, lisää se ja käynnistä Home Assistant uudelleen."
+    },
+    "manual_config": {
+      "title": "Lisää yksi rivi go2rtc:hen",
+      "description": "Lisää tämä go2rtc-asetustesi kohtaan `streams:`. Jos asetuksissa on `allow_paths`-luettelo, lisää siihen `python3`. Käynnistä sitten Home Assistant uudelleen.\n\n```yaml\n{line}\n```"
+    },
+    "restart_required": {
+      "title": "Käynnistä Home Assistant uudelleen",
+      "description": "Puhepainike toimii uudelleenkäynnistyksen jälkeen."
+    }
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "description": "Introdu adresa IP locală a soneriei. Atribuie soneriei o adresă fixă în router.",
+        "data": {
+          "host": "Adresă IP",
+          "gain": "Volumul la sonerie"
+        },
+        "data_description": {
+          "gain": "Redu volumul dacă vocea ta se aude distorsionat la ușă."
+        }
+      },
+      "reconfigure": {
+        "description": "Introdu adresa IP locală a soneriei. Atribuie soneriei o adresă fixă în router.",
+        "data": {
+          "host": "Adresă IP",
+          "gain": "Volumul la sonerie"
+        },
+        "data_description": {
+          "gain": "Redu volumul dacă vocea ta se aude distorsionat la ușă."
+        }
+      }
+    },
+    "error": {
+      "invalid_host": "Aceasta nu este o adresă IP locală validă.",
+      "cannot_connect": "Soneria nu răspunde. Verifică adresa și dacă soneria este alimentată de la rețea."
+    },
+    "abort": {
+      "already_configured": "Această sonerie este deja configurată.",
+      "reconfigure_successful": "Salvat. Repornește Home Assistant pentru a folosi noile setări."
+    }
+  },
+  "entity": {
+    "button": {
+      "test_sound": {
+        "name": "Sunet de test"
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_connect": {
+      "message": "Soneria nu răspunde. Verifică adresa și dacă soneria este alimentată de la rețea."
+    }
+  },
+  "issues": {
+    "webrtc_missing": {
+      "title": "Lipsește WebRTC Camera",
+      "description": "Butonul de vorbire are nevoie de integrarea WebRTC Camera de la AlexxIT. Instaleaz-o din Marketplace, adaug-o și repornește Home Assistant."
+    },
+    "manual_config": {
+      "title": "Adaugă o linie în go2rtc",
+      "description": "Adaugă acest text sub `streams:` în configurația go2rtc. Dacă are o listă `allow_paths`, adaugă acolo `python3`. Apoi repornește Home Assistant.\n\n```yaml\n{line}\n```"
+    },
+    "restart_required": {
+      "title": "Repornește Home Assistant",
+      "description": "Butonul de vorbire funcționează după o repornire."
+    }
+  }
+}

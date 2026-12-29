@@ -1,0 +1,60 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "description": "Skriv inn den lokale IP-adressa til ringjeklokka. Gje ringjeklokka ei fast adresse i ruteren.",
+        "data": {
+          "host": "IP-adresse",
+          "gain": "Volum ved ringjeklokka"
+        },
+        "data_description": {
+          "gain": "Skru ned om stemma di høyrest forvrengd ut ved døra."
+        }
+      },
+      "reconfigure": {
+        "description": "Skriv inn den lokale IP-adressa til ringjeklokka. Gje ringjeklokka ei fast adresse i ruteren.",
+        "data": {
+          "host": "IP-adresse",
+          "gain": "Volum ved ringjeklokka"
+        },
+        "data_description": {
+          "gain": "Skru ned om stemma di høyrest forvrengd ut ved døra."
+        }
+      }
+    },
+    "error": {
+      "invalid_host": "Dette er ikkje ei gyldig lokal IP-adresse.",
+      "cannot_connect": "Ringjeklokka svarar ikkje. Kontroller adressa og at ringjeklokka er kopla til straum."
+    },
+    "abort": {
+      "already_configured": "Denne ringjeklokka er allereie sett opp.",
+      "reconfigure_successful": "Lagra. Start Home Assistant på nytt for å bruke dei nye innstillingane."
+    }
+  },
+  "entity": {
+    "button": {
+      "test_sound": {
+        "name": "Testlyd"
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_connect": {
+      "message": "Ringjeklokka svarar ikkje. Kontroller adressa og at ringjeklokka er kopla til straum."
+    }
+  },
+  "issues": {
+    "webrtc_missing": {
+      "title": "WebRTC Camera manglar",
+      "description": "Snakkeknappen treng integrasjonen WebRTC Camera frå AlexxIT. Installer han frå Marketplace, legg han til og start Home Assistant på nytt."
+    },
+    "manual_config": {
+      "title": "Legg til éi linje i go2rtc",
+      "description": "Legg til dette under `streams:` i go2rtc-konfigurasjonen. Om han har ei `allow_paths`-liste, legg du til `python3` der. Start så Home Assistant på nytt.\n\n```yaml\n{line}\n```"
+    },
+    "restart_required": {
+      "title": "Start Home Assistant på nytt",
+      "description": "Snakkeknappen verkar etter ein omstart."
+    }
+  }
+}

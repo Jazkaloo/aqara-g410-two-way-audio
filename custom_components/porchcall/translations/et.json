@@ -1,0 +1,60 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "description": "Sisesta uksekella kohalik IP-aadress. Määra uksekellale ruuteris püsiv aadress.",
+        "data": {
+          "host": "IP-aadress",
+          "gain": "Helitugevus uksekella juures"
+        },
+        "data_description": {
+          "gain": "Vähenda, kui su hääl kõlab ukse juures moonutatult."
+        }
+      },
+      "reconfigure": {
+        "description": "Sisesta uksekella kohalik IP-aadress. Määra uksekellale ruuteris püsiv aadress.",
+        "data": {
+          "host": "IP-aadress",
+          "gain": "Helitugevus uksekella juures"
+        },
+        "data_description": {
+          "gain": "Vähenda, kui su hääl kõlab ukse juures moonutatult."
+        }
+      }
+    },
+    "error": {
+      "invalid_host": "See ei ole kehtiv kohalik IP-aadress.",
+      "cannot_connect": "Uksekell ei vasta. Kontrolli aadressi ja seda, kas uksekell on vooluvõrgus."
+    },
+    "abort": {
+      "already_configured": "See uksekell on juba seadistatud.",
+      "reconfigure_successful": "Salvestatud. Uute seadete kasutamiseks taaskäivita Home Assistant."
+    }
+  },
+  "entity": {
+    "button": {
+      "test_sound": {
+        "name": "Testheli"
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_connect": {
+      "message": "Uksekell ei vasta. Kontrolli aadressi ja seda, kas uksekell on vooluvõrgus."
+    }
+  },
+  "issues": {
+    "webrtc_missing": {
+      "title": "WebRTC Camera puudub",
+      "description": "Räägi-nupp vajab AlexxIT-i sidumist WebRTC Camera. Paigalda see Marketplace'i kaudu, lisa see ja taaskäivita Home Assistant."
+    },
+    "manual_config": {
+      "title": "Lisa go2rtc-sse üks rida",
+      "description": "Lisa see oma go2rtc seadistuses jaotisse `streams:`. Kui seal on loend `allow_paths`, lisa sinna `python3`. Seejärel taaskäivita Home Assistant.\n\n```yaml\n{line}\n```"
+    },
+    "restart_required": {
+      "title": "Taaskäivita Home Assistant",
+      "description": "Räägi-nupp töötab pärast taaskäivitamist."
+    }
+  }
+}

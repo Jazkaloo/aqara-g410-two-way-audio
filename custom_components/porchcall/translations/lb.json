@@ -1,0 +1,60 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "description": "Gëff déi lokal IP-Adress vun der Dierschell an. Gëff der Dierschell eng fest Adress am Router.",
+        "data": {
+          "host": "IP-Adress",
+          "gain": "Lautstäerkt un der Dierschell"
+        },
+        "data_description": {
+          "gain": "Maach se méi niddreg, wann deng Stëmm un der Dier verzerrt kléngt."
+        }
+      },
+      "reconfigure": {
+        "description": "Gëff déi lokal IP-Adress vun der Dierschell an. Gëff der Dierschell eng fest Adress am Router.",
+        "data": {
+          "host": "IP-Adress",
+          "gain": "Lautstäerkt un der Dierschell"
+        },
+        "data_description": {
+          "gain": "Maach se méi niddreg, wann deng Stëmm un der Dier verzerrt kléngt."
+        }
+      }
+    },
+    "error": {
+      "invalid_host": "Dat ass keng gëlteg lokal IP-Adress.",
+      "cannot_connect": "D'Dierschell äntwert net. Kontrolléier d'Adress an ob d'Dierschell um Stroumnetz ass."
+    },
+    "abort": {
+      "already_configured": "Dës Dierschell ass schonn ageriicht.",
+      "reconfigure_successful": "Gespäichert. Start Home Assistant nei, fir déi nei Astellungen ze benotzen."
+    }
+  },
+  "entity": {
+    "button": {
+      "test_sound": {
+        "name": "Testtoun"
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_connect": {
+      "message": "D'Dierschell äntwert net. Kontrolléier d'Adress an ob d'Dierschell um Stroumnetz ass."
+    }
+  },
+  "issues": {
+    "webrtc_missing": {
+      "title": "WebRTC Camera feelt",
+      "description": "De Schwätzknäppche brauch d'Integratioun WebRTC Camera vun AlexxIT. Installéier se iwwer de Marketplace, füg se derbäi a start Home Assistant nei."
+    },
+    "manual_config": {
+      "title": "Eng Zeil bei go2rtc derbäisetzen",
+      "description": "Setz dëst ënner `streams:` an deng go2rtc-Konfiguratioun. Wann do eng Lëscht `allow_paths` ass, setz `python3` derbäi. Start duerno Home Assistant nei.\n\n```yaml\n{line}\n```"
+    },
+    "restart_required": {
+      "title": "Home Assistant nei starten",
+      "description": "De Schwätzknäppche fonctionnéiert no engem Neistart."
+    }
+  }
+}

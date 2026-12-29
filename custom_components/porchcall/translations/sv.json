@@ -1,0 +1,60 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "description": "Ange dörrklockans lokala IP-adress. Ge dörrklockan en fast adress i din router.",
+        "data": {
+          "host": "IP-adress",
+          "gain": "Volym vid dörrklockan"
+        },
+        "data_description": {
+          "gain": "Sänk den om din röst låter förvrängd vid dörren."
+        }
+      },
+      "reconfigure": {
+        "description": "Ange dörrklockans lokala IP-adress. Ge dörrklockan en fast adress i din router.",
+        "data": {
+          "host": "IP-adress",
+          "gain": "Volym vid dörrklockan"
+        },
+        "data_description": {
+          "gain": "Sänk den om din röst låter förvrängd vid dörren."
+        }
+      }
+    },
+    "error": {
+      "invalid_host": "Det här är inte en giltig lokal IP-adress.",
+      "cannot_connect": "Dörrklockan svarar inte. Kontrollera adressen och att dörrklockan är ansluten till elnätet."
+    },
+    "abort": {
+      "already_configured": "Den här dörrklockan är redan konfigurerad.",
+      "reconfigure_successful": "Sparat. Starta om Home Assistant för att använda de nya inställningarna."
+    }
+  },
+  "entity": {
+    "button": {
+      "test_sound": {
+        "name": "Testljud"
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_connect": {
+      "message": "Dörrklockan svarar inte. Kontrollera adressen och att dörrklockan är ansluten till elnätet."
+    }
+  },
+  "issues": {
+    "webrtc_missing": {
+      "title": "WebRTC Camera saknas",
+      "description": "Pratknappen behöver integrationen WebRTC Camera från AlexxIT. Installera den från Marketplace, lägg till den och starta om Home Assistant."
+    },
+    "manual_config": {
+      "title": "Lägg till en rad i go2rtc",
+      "description": "Lägg till detta under `streams:` i din go2rtc-konfiguration. Om den har en lista `allow_paths` lägger du till `python3` där. Starta sedan om Home Assistant.\n\n```yaml\n{line}\n```"
+    },
+    "restart_required": {
+      "title": "Starta om Home Assistant",
+      "description": "Pratknappen fungerar efter en omstart."
+    }
+  }
+}

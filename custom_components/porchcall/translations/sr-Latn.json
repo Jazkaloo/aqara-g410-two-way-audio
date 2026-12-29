@@ -1,0 +1,60 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "description": "Unesite lokalnu IP adresu zvona. U ruteru dodelite zvonu stalnu adresu.",
+        "data": {
+          "host": "IP adresa",
+          "gain": "Jačina zvuka na zvonu"
+        },
+        "data_description": {
+          "gain": "Smanjite je ako vaš glas na vratima zvuči izobličeno."
+        }
+      },
+      "reconfigure": {
+        "description": "Unesite lokalnu IP adresu zvona. U ruteru dodelite zvonu stalnu adresu.",
+        "data": {
+          "host": "IP adresa",
+          "gain": "Jačina zvuka na zvonu"
+        },
+        "data_description": {
+          "gain": "Smanjite je ako vaš glas na vratima zvuči izobličeno."
+        }
+      }
+    },
+    "error": {
+      "invalid_host": "Ovo nije ispravna lokalna IP adresa.",
+      "cannot_connect": "Zvono ne odgovara. Proverite adresu i da li je zvono priključeno na električnu mrežu."
+    },
+    "abort": {
+      "already_configured": "Ovo zvono je već podešeno.",
+      "reconfigure_successful": "Sačuvano. Ponovo pokrenite Home Assistant da biste koristili nova podešavanja."
+    }
+  },
+  "entity": {
+    "button": {
+      "test_sound": {
+        "name": "Probni zvuk"
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_connect": {
+      "message": "Zvono ne odgovara. Proverite adresu i da li je zvono priključeno na električnu mrežu."
+    }
+  },
+  "issues": {
+    "webrtc_missing": {
+      "title": "Nedostaje WebRTC Camera",
+      "description": "Dugme za razgovor zahteva integraciju WebRTC Camera autora AlexxIT. Instalirajte je preko prodavnice Marketplace, dodajte je i ponovo pokrenite Home Assistant."
+    },
+    "manual_config": {
+      "title": "Dodajte jedan red u go2rtc",
+      "description": "Dodajte ovo ispod `streams:` u konfiguraciji go2rtc. Ako sadrži listu `allow_paths`, tamo dodajte `python3`. Zatim ponovo pokrenite Home Assistant.\n\n```yaml\n{line}\n```"
+    },
+    "restart_required": {
+      "title": "Ponovo pokrenite Home Assistant",
+      "description": "Dugme za razgovor radi nakon ponovnog pokretanja."
+    }
+  }
+}

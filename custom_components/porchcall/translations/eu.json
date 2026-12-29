@@ -1,0 +1,60 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "description": "Idatzi txirrinaren IP helbide lokala. Eman txirrinari helbide finko bat zure bideratzailean.",
+        "data": {
+          "host": "IP helbidea",
+          "gain": "Txirrinaren bolumena"
+        },
+        "data_description": {
+          "gain": "Jaitsi zure ahotsa atean distortsionatuta entzuten bada."
+        }
+      },
+      "reconfigure": {
+        "description": "Idatzi txirrinaren IP helbide lokala. Eman txirrinari helbide finko bat zure bideratzailean.",
+        "data": {
+          "host": "IP helbidea",
+          "gain": "Txirrinaren bolumena"
+        },
+        "data_description": {
+          "gain": "Jaitsi zure ahotsa atean distortsionatuta entzuten bada."
+        }
+      }
+    },
+    "error": {
+      "invalid_host": "Hau ez da baliozko IP helbide lokala.",
+      "cannot_connect": "Txirrinak ez du erantzuten. Egiaztatu helbidea eta txirrina korronte elektrikora konektatuta dagoela."
+    },
+    "abort": {
+      "already_configured": "Txirrin hau konfiguratuta dago jada.",
+      "reconfigure_successful": "Gordeta. Berrabiarazi Home Assistant ezarpen berriak erabiltzeko."
+    }
+  },
+  "entity": {
+    "button": {
+      "test_sound": {
+        "name": "Probako soinua"
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_connect": {
+      "message": "Txirrinak ez du erantzuten. Egiaztatu helbidea eta txirrina korronte elektrikora konektatuta dagoela."
+    }
+  },
+  "issues": {
+    "webrtc_missing": {
+      "title": "WebRTC Camera falta da",
+      "description": "Hitz egiteko botoiak AlexxIT-en WebRTC Camera integrazioa behar du. Instalatu Marketplace bidez, gehitu eta berrabiarazi Home Assistant."
+    },
+    "manual_config": {
+      "title": "Gehitu lerro bat go2rtc-n",
+      "description": "Gehitu hau `streams:` azpian zure go2rtc konfigurazioan. `allow_paths` zerrenda badu, gehitu `python3` bertan. Ondoren, berrabiarazi Home Assistant.\n\n```yaml\n{line}\n```"
+    },
+    "restart_required": {
+      "title": "Berrabiarazi Home Assistant",
+      "description": "Hitz egiteko botoiak berrabiarazi ondoren funtzionatzen du."
+    }
+  }
+}

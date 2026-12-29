@@ -1,0 +1,60 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "description": "Enter the local IP address of the doorbell. Give the doorbell a fixed address in your router.",
+        "data": {
+          "host": "IP address",
+          "gain": "Volume at the doorbell"
+        },
+        "data_description": {
+          "gain": "Lower it if your voice sounds distorted at the door."
+        }
+      },
+      "reconfigure": {
+        "description": "Enter the local IP address of the doorbell. Give the doorbell a fixed address in your router.",
+        "data": {
+          "host": "IP address",
+          "gain": "Volume at the doorbell"
+        },
+        "data_description": {
+          "gain": "Lower it if your voice sounds distorted at the door."
+        }
+      }
+    },
+    "error": {
+      "invalid_host": "This is not a valid local IP address.",
+      "cannot_connect": "The doorbell does not answer. Check the address and that the doorbell is on mains power."
+    },
+    "abort": {
+      "already_configured": "This doorbell is already set up.",
+      "reconfigure_successful": "Saved. Restart Home Assistant to use the new settings."
+    }
+  },
+  "entity": {
+    "button": {
+      "test_sound": {
+        "name": "Test sound"
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_connect": {
+      "message": "The doorbell does not answer. Check the address and that the doorbell is on mains power."
+    }
+  },
+  "issues": {
+    "webrtc_missing": {
+      "title": "WebRTC Camera is missing",
+      "description": "The talk button needs the WebRTC Camera integration by AlexxIT. Install it from the Marketplace, add it and restart Home Assistant."
+    },
+    "manual_config": {
+      "title": "Add one line to go2rtc",
+      "description": "Add this under `streams:` in your go2rtc configuration. If it has an `allow_paths` list, add `python3` there. Then restart Home Assistant.\n\n```yaml\n{line}\n```"
+    },
+    "restart_required": {
+      "title": "Restart Home Assistant",
+      "description": "The talk button works after a restart."
+    }
+  }
+}

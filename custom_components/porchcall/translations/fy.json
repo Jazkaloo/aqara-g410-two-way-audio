@@ -1,0 +1,60 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "description": "Folje it lokale IP-adres fan de doarbel yn. Jou de doarbel in fêst adres yn dyn router.",
+        "data": {
+          "host": "IP-adres",
+          "gain": "Folume by de doarbel"
+        },
+        "data_description": {
+          "gain": "Set dit leger as dyn stim by de doar ferfoarme klinkt."
+        }
+      },
+      "reconfigure": {
+        "description": "Folje it lokale IP-adres fan de doarbel yn. Jou de doarbel in fêst adres yn dyn router.",
+        "data": {
+          "host": "IP-adres",
+          "gain": "Folume by de doarbel"
+        },
+        "data_description": {
+          "gain": "Set dit leger as dyn stim by de doar ferfoarme klinkt."
+        }
+      }
+    },
+    "error": {
+      "invalid_host": "Dit is gjin jildich lokaal IP-adres.",
+      "cannot_connect": "De doarbel antwurdet net. Kontrolearje it adres en oft de doarbel op it stroomnet oansletten is."
+    },
+    "abort": {
+      "already_configured": "Dizze doarbel is al ynsteld.",
+      "reconfigure_successful": "Bewarre. Start Home Assistant opnij om de nije ynstellings te brûken."
+    }
+  },
+  "entity": {
+    "button": {
+      "test_sound": {
+        "name": "Testlûd"
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_connect": {
+      "message": "De doarbel antwurdet net. Kontrolearje it adres en oft de doarbel op it stroomnet oansletten is."
+    }
+  },
+  "issues": {
+    "webrtc_missing": {
+      "title": "WebRTC Camera ûntbrekt",
+      "description": "De praatknop hat de yntegraasje WebRTC Camera fan AlexxIT nedich. Ynstallearje dy fia Marketplace, foegje him ta en start Home Assistant opnij."
+    },
+    "manual_config": {
+      "title": "Foegje ien rigel ta oan go2rtc",
+      "description": "Set dit ûnder `streams:` yn dyn go2rtc-konfiguraasje. As der in list `allow_paths` yn stiet, foegje dêr dan `python3` oan ta. Start dêrnei Home Assistant opnij.\n\n```yaml\n{line}\n```"
+    },
+    "restart_required": {
+      "title": "Start Home Assistant opnij",
+      "description": "De praatknop wurket nei in werstart."
+    }
+  }
+}

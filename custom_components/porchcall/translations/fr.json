@@ -1,0 +1,60 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "description": "Saisissez l'adresse IP locale de la sonnette. Attribuez-lui une adresse fixe dans votre routeur.",
+        "data": {
+          "host": "Adresse IP",
+          "gain": "Volume à la sonnette"
+        },
+        "data_description": {
+          "gain": "Baissez-le si votre voix est déformée à la porte."
+        }
+      },
+      "reconfigure": {
+        "description": "Saisissez l'adresse IP locale de la sonnette. Attribuez-lui une adresse fixe dans votre routeur.",
+        "data": {
+          "host": "Adresse IP",
+          "gain": "Volume à la sonnette"
+        },
+        "data_description": {
+          "gain": "Baissez-le si votre voix est déformée à la porte."
+        }
+      }
+    },
+    "error": {
+      "invalid_host": "Ce n'est pas une adresse IP locale valide.",
+      "cannot_connect": "La sonnette ne répond pas. Vérifiez l'adresse et que la sonnette est sur secteur."
+    },
+    "abort": {
+      "already_configured": "Cette sonnette est déjà configurée.",
+      "reconfigure_successful": "Enregistré. Redémarrez Home Assistant pour utiliser les nouveaux réglages."
+    }
+  },
+  "entity": {
+    "button": {
+      "test_sound": {
+        "name": "Son de test"
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_connect": {
+      "message": "La sonnette ne répond pas. Vérifiez l'adresse et que la sonnette est sur secteur."
+    }
+  },
+  "issues": {
+    "webrtc_missing": {
+      "title": "WebRTC Camera est absent",
+      "description": "Le bouton de conversation a besoin de l'intégration WebRTC Camera d'AlexxIT. Installez-la depuis le Marketplace, ajoutez-la et redémarrez Home Assistant."
+    },
+    "manual_config": {
+      "title": "Ajouter une ligne à go2rtc",
+      "description": "Ajoutez ceci sous `streams:` dans votre configuration go2rtc. Si elle contient une liste `allow_paths`, ajoutez-y `python3`. Redémarrez ensuite Home Assistant.\n\n```yaml\n{line}\n```"
+    },
+    "restart_required": {
+      "title": "Redémarrer Home Assistant",
+      "description": "Le bouton de conversation fonctionne après un redémarrage."
+    }
+  }
+}

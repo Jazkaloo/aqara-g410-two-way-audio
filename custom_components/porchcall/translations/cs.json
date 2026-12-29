@@ -1,0 +1,60 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "description": "Zadejte místní IP adresu zvonku. V routeru přidělte zvonku pevnou adresu.",
+        "data": {
+          "host": "IP adresa",
+          "gain": "Hlasitost u zvonku"
+        },
+        "data_description": {
+          "gain": "Snižte ji, pokud váš hlas zní u dveří zkresleně."
+        }
+      },
+      "reconfigure": {
+        "description": "Zadejte místní IP adresu zvonku. V routeru přidělte zvonku pevnou adresu.",
+        "data": {
+          "host": "IP adresa",
+          "gain": "Hlasitost u zvonku"
+        },
+        "data_description": {
+          "gain": "Snižte ji, pokud váš hlas zní u dveří zkresleně."
+        }
+      }
+    },
+    "error": {
+      "invalid_host": "Toto není platná místní IP adresa.",
+      "cannot_connect": "Zvonek neodpovídá. Zkontrolujte adresu a zda je zvonek připojen k elektrické síti."
+    },
+    "abort": {
+      "already_configured": "Tento zvonek je již nastaven.",
+      "reconfigure_successful": "Uloženo. Pro použití nového nastavení restartujte Home Assistant."
+    }
+  },
+  "entity": {
+    "button": {
+      "test_sound": {
+        "name": "Zkušební zvuk"
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_connect": {
+      "message": "Zvonek neodpovídá. Zkontrolujte adresu a zda je zvonek připojen k elektrické síti."
+    }
+  },
+  "issues": {
+    "webrtc_missing": {
+      "title": "Chybí WebRTC Camera",
+      "description": "Tlačítko pro hovor potřebuje integraci WebRTC Camera od AlexxIT. Nainstalujte ji z Tržiště (Marketplace), přidejte ji a restartujte Home Assistant."
+    },
+    "manual_config": {
+      "title": "Přidejte jeden řádek do go2rtc",
+      "description": "Přidejte toto pod `streams:` v konfiguraci go2rtc. Pokud obsahuje seznam `allow_paths`, přidejte do něj `python3`. Poté restartujte Home Assistant.\n\n```yaml\n{line}\n```"
+    },
+    "restart_required": {
+      "title": "Restartujte Home Assistant",
+      "description": "Tlačítko pro hovor funguje po restartu."
+    }
+  }
+}

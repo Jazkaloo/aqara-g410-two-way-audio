@@ -1,0 +1,60 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "description": "Indtast dørklokkens lokale IP-adresse. Giv dørklokken en fast adresse i din router.",
+        "data": {
+          "host": "IP-adresse",
+          "gain": "Lydstyrke ved dørklokken"
+        },
+        "data_description": {
+          "gain": "Skru ned, hvis din stemme lyder forvrænget ved døren."
+        }
+      },
+      "reconfigure": {
+        "description": "Indtast dørklokkens lokale IP-adresse. Giv dørklokken en fast adresse i din router.",
+        "data": {
+          "host": "IP-adresse",
+          "gain": "Lydstyrke ved dørklokken"
+        },
+        "data_description": {
+          "gain": "Skru ned, hvis din stemme lyder forvrænget ved døren."
+        }
+      }
+    },
+    "error": {
+      "invalid_host": "Dette er ikke en gyldig lokal IP-adresse.",
+      "cannot_connect": "Dørklokken svarer ikke. Kontrollér adressen, og at dørklokken er tilsluttet strøm."
+    },
+    "abort": {
+      "already_configured": "Denne dørklokke er allerede konfigureret.",
+      "reconfigure_successful": "Gemt. Genstart Home Assistant for at bruge de nye indstillinger."
+    }
+  },
+  "entity": {
+    "button": {
+      "test_sound": {
+        "name": "Testlyd"
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_connect": {
+      "message": "Dørklokken svarer ikke. Kontrollér adressen, og at dørklokken er tilsluttet strøm."
+    }
+  },
+  "issues": {
+    "webrtc_missing": {
+      "title": "WebRTC Camera mangler",
+      "description": "Taleknappen kræver integrationen WebRTC Camera fra AlexxIT. Installer den fra Markedspladsen (Marketplace), tilføj den, og genstart Home Assistant."
+    },
+    "manual_config": {
+      "title": "Tilføj én linje til go2rtc",
+      "description": "Tilføj dette under `streams:` i din go2rtc-konfiguration. Hvis den har en `allow_paths`-liste, skal du tilføje `python3` der. Genstart derefter Home Assistant.\n\n```yaml\n{line}\n```"
+    },
+    "restart_required": {
+      "title": "Genstart Home Assistant",
+      "description": "Taleknappen virker efter en genstart."
+    }
+  }
+}

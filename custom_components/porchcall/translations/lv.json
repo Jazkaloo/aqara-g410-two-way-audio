@@ -1,0 +1,60 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "description": "Ievadiet durvju zvana lokālo IP adresi. Maršrutētājā piešķiriet durvju zvanam pastāvīgu adresi.",
+        "data": {
+          "host": "IP adrese",
+          "gain": "Skaļums pie durvju zvana"
+        },
+        "data_description": {
+          "gain": "Samaziniet, ja jūsu balss pie durvīm skan izkropļoti."
+        }
+      },
+      "reconfigure": {
+        "description": "Ievadiet durvju zvana lokālo IP adresi. Maršrutētājā piešķiriet durvju zvanam pastāvīgu adresi.",
+        "data": {
+          "host": "IP adrese",
+          "gain": "Skaļums pie durvju zvana"
+        },
+        "data_description": {
+          "gain": "Samaziniet, ja jūsu balss pie durvīm skan izkropļoti."
+        }
+      }
+    },
+    "error": {
+      "invalid_host": "Šī nav derīga lokālā IP adrese.",
+      "cannot_connect": "Durvju zvans neatbild. Pārbaudiet adresi un vai durvju zvans ir pieslēgts elektrotīklam."
+    },
+    "abort": {
+      "already_configured": "Šis durvju zvans jau ir iestatīts.",
+      "reconfigure_successful": "Saglabāts. Restartējiet Home Assistant, lai izmantotu jaunos iestatījumus."
+    }
+  },
+  "entity": {
+    "button": {
+      "test_sound": {
+        "name": "Testa skaņa"
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_connect": {
+      "message": "Durvju zvans neatbild. Pārbaudiet adresi un vai durvju zvans ir pieslēgts elektrotīklam."
+    }
+  },
+  "issues": {
+    "webrtc_missing": {
+      "title": "Trūkst WebRTC Camera",
+      "description": "Runāšanas pogai ir vajadzīga AlexxIT integrācija WebRTC Camera. Instalējiet to no Marketplace, pievienojiet to un restartējiet Home Assistant."
+    },
+    "manual_config": {
+      "title": "Pievienojiet vienu rindu go2rtc",
+      "description": "Pievienojiet šo zem `streams:` savā go2rtc konfigurācijā. Ja tajā ir saraksts `allow_paths`, pievienojiet tam `python3`. Pēc tam restartējiet Home Assistant.\n\n```yaml\n{line}\n```"
+    },
+    "restart_required": {
+      "title": "Restartējiet Home Assistant",
+      "description": "Runāšanas poga darbojas pēc restartēšanas."
+    }
+  }
+}

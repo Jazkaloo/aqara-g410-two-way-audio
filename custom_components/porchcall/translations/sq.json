@@ -1,0 +1,60 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "description": "Shkruaj adresën IP lokale të ziles së derës. Jepi ziles një adresë të përhershme në ruter.",
+        "data": {
+          "host": "Adresa IP",
+          "gain": "Volumi te zilja e derës"
+        },
+        "data_description": {
+          "gain": "Ule nëse zëri yt dëgjohet i shtrembëruar te dera."
+        }
+      },
+      "reconfigure": {
+        "description": "Shkruaj adresën IP lokale të ziles së derës. Jepi ziles një adresë të përhershme në ruter.",
+        "data": {
+          "host": "Adresa IP",
+          "gain": "Volumi te zilja e derës"
+        },
+        "data_description": {
+          "gain": "Ule nëse zëri yt dëgjohet i shtrembëruar te dera."
+        }
+      }
+    },
+    "error": {
+      "invalid_host": "Kjo nuk është një adresë IP lokale e vlefshme.",
+      "cannot_connect": "Zilja e derës nuk përgjigjet. Kontrollo adresën dhe nëse zilja është e lidhur me rrymën."
+    },
+    "abort": {
+      "already_configured": "Kjo zile dere është konfiguruar tashmë.",
+      "reconfigure_successful": "U ruajt. Rinise Home Assistant për të përdorur cilësimet e reja."
+    }
+  },
+  "entity": {
+    "button": {
+      "test_sound": {
+        "name": "Tingull prove"
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_connect": {
+      "message": "Zilja e derës nuk përgjigjet. Kontrollo adresën dhe nëse zilja është e lidhur me rrymën."
+    }
+  },
+  "issues": {
+    "webrtc_missing": {
+      "title": "Mungon WebRTC Camera",
+      "description": "Butoni i bisedës ka nevojë për integrimin WebRTC Camera nga AlexxIT. Instaloje nga Marketplace, shtoje dhe rinise Home Assistant."
+    },
+    "manual_config": {
+      "title": "Shto një rresht në go2rtc",
+      "description": "Shtoje këtë nën `streams:` në konfigurimin e go2rtc. Nëse ka një listë `allow_paths`, shto `python3` atje. Pastaj rinise Home Assistant.\n\n```yaml\n{line}\n```"
+    },
+    "restart_required": {
+      "title": "Rinise Home Assistant",
+      "description": "Butoni i bisedës funksionon pas rinisjes."
+    }
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "description": "Zadajte lokálnu IP adresu zvončeka. V routeri prideľte zvončeku pevnú adresu.",
+        "data": {
+          "host": "IP adresa",
+          "gain": "Hlasitosť pri zvončeku"
+        },
+        "data_description": {
+          "gain": "Znížte ju, ak váš hlas znie pri dverách skreslene."
+        }
+      },
+      "reconfigure": {
+        "description": "Zadajte lokálnu IP adresu zvončeka. V routeri prideľte zvončeku pevnú adresu.",
+        "data": {
+          "host": "IP adresa",
+          "gain": "Hlasitosť pri zvončeku"
+        },
+        "data_description": {
+          "gain": "Znížte ju, ak váš hlas znie pri dverách skreslene."
+        }
+      }
+    },
+    "error": {
+      "invalid_host": "Toto nie je platná lokálna IP adresa.",
+      "cannot_connect": "Zvonček neodpovedá. Skontrolujte adresu a či je zvonček pripojený k elektrickej sieti."
+    },
+    "abort": {
+      "already_configured": "Tento zvonček je už nastavený.",
+      "reconfigure_successful": "Uložené. Ak chcete použiť nové nastavenia, reštartujte Home Assistant."
+    }
+  },
+  "entity": {
+    "button": {
+      "test_sound": {
+        "name": "Skúšobný zvuk"
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_connect": {
+      "message": "Zvonček neodpovedá. Skontrolujte adresu a či je zvonček pripojený k elektrickej sieti."
+    }
+  },
+  "issues": {
+    "webrtc_missing": {
+      "title": "Chýba WebRTC Camera",
+      "description": "Tlačidlo na hovor potrebuje integráciu WebRTC Camera od AlexxIT. Nainštalujte ju cez Marketplace, pridajte ju a reštartujte Home Assistant."
+    },
+    "manual_config": {
+      "title": "Pridajte jeden riadok do go2rtc",
+      "description": "Pridajte toto pod `streams:` v konfigurácii go2rtc. Ak obsahuje zoznam `allow_paths`, pridajte doň `python3`. Potom reštartujte Home Assistant.\n\n```yaml\n{line}\n```"
+    },
+    "restart_required": {
+      "title": "Reštartujte Home Assistant",
+      "description": "Tlačidlo na hovor funguje po reštarte."
+    }
+  }
+}

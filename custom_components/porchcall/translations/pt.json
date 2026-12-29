@@ -1,0 +1,60 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "description": "Introduza o endereço IP local da campainha. Atribua à campainha um endereço fixo no seu router.",
+        "data": {
+          "host": "Endereço IP",
+          "gain": "Volume na campainha"
+        },
+        "data_description": {
+          "gain": "Baixe-o se a sua voz soar distorcida à porta."
+        }
+      },
+      "reconfigure": {
+        "description": "Introduza o endereço IP local da campainha. Atribua à campainha um endereço fixo no seu router.",
+        "data": {
+          "host": "Endereço IP",
+          "gain": "Volume na campainha"
+        },
+        "data_description": {
+          "gain": "Baixe-o se a sua voz soar distorcida à porta."
+        }
+      }
+    },
+    "error": {
+      "invalid_host": "Este não é um endereço IP local válido.",
+      "cannot_connect": "A campainha não responde. Verifique o endereço e se a campainha está ligada à corrente."
+    },
+    "abort": {
+      "already_configured": "Esta campainha já está configurada.",
+      "reconfigure_successful": "Guardado. Reinicie o Home Assistant para usar as novas definições."
+    }
+  },
+  "entity": {
+    "button": {
+      "test_sound": {
+        "name": "Som de teste"
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_connect": {
+      "message": "A campainha não responde. Verifique o endereço e se a campainha está ligada à corrente."
+    }
+  },
+  "issues": {
+    "webrtc_missing": {
+      "title": "Falta o WebRTC Camera",
+      "description": "O botão para falar precisa da integração WebRTC Camera de AlexxIT. Instale-a a partir do Marketplace, adicione-a e reinicie o Home Assistant."
+    },
+    "manual_config": {
+      "title": "Adicione uma linha ao go2rtc",
+      "description": "Adicione isto em `streams:` na sua configuração do go2rtc. Se tiver uma lista `allow_paths`, adicione lá `python3`. Depois reinicie o Home Assistant.\n\n```yaml\n{line}\n```"
+    },
+    "restart_required": {
+      "title": "Reinicie o Home Assistant",
+      "description": "O botão para falar funciona depois de reiniciar."
+    }
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "description": "Introduce o enderezo IP local do timbre. Asígnalle ao timbre un enderezo fixo no teu router.",
+        "data": {
+          "host": "Enderezo IP",
+          "gain": "Volume no timbre"
+        },
+        "data_description": {
+          "gain": "Báixao se a túa voz soa distorsionada na porta."
+        }
+      },
+      "reconfigure": {
+        "description": "Introduce o enderezo IP local do timbre. Asígnalle ao timbre un enderezo fixo no teu router.",
+        "data": {
+          "host": "Enderezo IP",
+          "gain": "Volume no timbre"
+        },
+        "data_description": {
+          "gain": "Báixao se a túa voz soa distorsionada na porta."
+        }
+      }
+    },
+    "error": {
+      "invalid_host": "Non é un enderezo IP local válido.",
+      "cannot_connect": "O timbre non responde. Comproba o enderezo e que o timbre estea conectado á corrente."
+    },
+    "abort": {
+      "already_configured": "Este timbre xa está configurado.",
+      "reconfigure_successful": "Gardado. Reinicia Home Assistant para usar os novos axustes."
+    }
+  },
+  "entity": {
+    "button": {
+      "test_sound": {
+        "name": "Son de proba"
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_connect": {
+      "message": "O timbre non responde. Comproba o enderezo e que o timbre estea conectado á corrente."
+    }
+  },
+  "issues": {
+    "webrtc_missing": {
+      "title": "Falta WebRTC Camera",
+      "description": "O botón para falar necesita a integración WebRTC Camera de AlexxIT. Instálaa desde Marketplace, engádea e reinicia Home Assistant."
+    },
+    "manual_config": {
+      "title": "Engade unha liña a go2rtc",
+      "description": "Engade isto baixo `streams:` na túa configuración de go2rtc. Se ten unha lista `allow_paths`, engade `python3` nela. Despois reinicia Home Assistant.\n\n```yaml\n{line}\n```"
+    },
+    "restart_required": {
+      "title": "Reinicia Home Assistant",
+      "description": "O botón para falar funciona despois de reiniciar."
+    }
+  }
+}

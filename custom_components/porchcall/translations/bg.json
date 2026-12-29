@@ -1,0 +1,60 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "description": "Въведете локалния IP адрес на звънеца. Задайте на звънеца постоянен адрес в рутера си.",
+        "data": {
+          "host": "IP адрес",
+          "gain": "Сила на звука при звънеца"
+        },
+        "data_description": {
+          "gain": "Намалете я, ако гласът ви звучи изкривено на вратата."
+        }
+      },
+      "reconfigure": {
+        "description": "Въведете локалния IP адрес на звънеца. Задайте на звънеца постоянен адрес в рутера си.",
+        "data": {
+          "host": "IP адрес",
+          "gain": "Сила на звука при звънеца"
+        },
+        "data_description": {
+          "gain": "Намалете я, ако гласът ви звучи изкривено на вратата."
+        }
+      }
+    },
+    "error": {
+      "invalid_host": "Това не е валиден локален IP адрес.",
+      "cannot_connect": "Звънецът не отговаря. Проверете адреса и дали звънецът е включен в електрическата мрежа."
+    },
+    "abort": {
+      "already_configured": "Този звънец вече е настроен.",
+      "reconfigure_successful": "Запазено. Рестартирайте Home Assistant, за да използвате новите настройки."
+    }
+  },
+  "entity": {
+    "button": {
+      "test_sound": {
+        "name": "Тестов звук"
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_connect": {
+      "message": "Звънецът не отговаря. Проверете адреса и дали звънецът е включен в електрическата мрежа."
+    }
+  },
+  "issues": {
+    "webrtc_missing": {
+      "title": "Липсва WebRTC Camera",
+      "description": "Бутонът за разговор се нуждае от интеграцията WebRTC Camera на AlexxIT. Инсталирайте я от Marketplace, добавете я и рестартирайте Home Assistant."
+    },
+    "manual_config": {
+      "title": "Добавете един ред в go2rtc",
+      "description": "Добавете това под `streams:` в конфигурацията на go2rtc. Ако в нея има списък `allow_paths`, добавете `python3` там. След това рестартирайте Home Assistant.\n\n```yaml\n{line}\n```"
+    },
+    "restart_required": {
+      "title": "Рестартирайте Home Assistant",
+      "description": "Бутонът за разговор работи след рестартиране."
+    }
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "description": "Įveskite vietinį durų skambučio IP adresą. Maršrutizatoriuje priskirkite durų skambučiui pastovų adresą.",
+        "data": {
+          "host": "IP adresas",
+          "gain": "Garsumas prie durų skambučio"
+        },
+        "data_description": {
+          "gain": "Sumažinkite, jei prie durų jūsų balsas skamba iškraipytai."
+        }
+      },
+      "reconfigure": {
+        "description": "Įveskite vietinį durų skambučio IP adresą. Maršrutizatoriuje priskirkite durų skambučiui pastovų adresą.",
+        "data": {
+          "host": "IP adresas",
+          "gain": "Garsumas prie durų skambučio"
+        },
+        "data_description": {
+          "gain": "Sumažinkite, jei prie durų jūsų balsas skamba iškraipytai."
+        }
+      }
+    },
+    "error": {
+      "invalid_host": "Tai nėra tinkamas vietinis IP adresas.",
+      "cannot_connect": "Durų skambutis neatsako. Patikrinkite adresą ir ar durų skambutis prijungtas prie elektros tinklo."
+    },
+    "abort": {
+      "already_configured": "Šis durų skambutis jau nustatytas.",
+      "reconfigure_successful": "Išsaugota. Paleiskite Home Assistant iš naujo, kad būtų naudojami nauji nustatymai."
+    }
+  },
+  "entity": {
+    "button": {
+      "test_sound": {
+        "name": "Bandomasis garsas"
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_connect": {
+      "message": "Durų skambutis neatsako. Patikrinkite adresą ir ar durų skambutis prijungtas prie elektros tinklo."
+    }
+  },
+  "issues": {
+    "webrtc_missing": {
+      "title": "Trūksta WebRTC Camera",
+      "description": "Kalbėjimo mygtukui reikia AlexxIT integracijos WebRTC Camera. Įdiekite ją per „Integracijų parduotuvę“ (Marketplace), pridėkite ir paleiskite Home Assistant iš naujo."
+    },
+    "manual_config": {
+      "title": "Pridėkite vieną eilutę į go2rtc",
+      "description": "Pridėkite tai po `streams:` savo go2rtc konfigūracijoje. Jei joje yra sąrašas `allow_paths`, įtraukite į jį `python3`. Tada paleiskite Home Assistant iš naujo.\n\n```yaml\n{line}\n```"
+    },
+    "restart_required": {
+      "title": "Paleiskite Home Assistant iš naujo",
+      "description": "Kalbėjimo mygtukas veikia paleidus iš naujo."
+    }
+  }
+}

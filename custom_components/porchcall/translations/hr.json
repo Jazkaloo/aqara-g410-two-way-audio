@@ -1,0 +1,60 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "description": "Unesite lokalnu IP adresu zvona. U usmjerivaču dodijelite zvonu stalnu adresu.",
+        "data": {
+          "host": "IP adresa",
+          "gain": "Glasnoća na zvonu"
+        },
+        "data_description": {
+          "gain": "Smanjite je ako vaš glas na vratima zvuči izobličeno."
+        }
+      },
+      "reconfigure": {
+        "description": "Unesite lokalnu IP adresu zvona. U usmjerivaču dodijelite zvonu stalnu adresu.",
+        "data": {
+          "host": "IP adresa",
+          "gain": "Glasnoća na zvonu"
+        },
+        "data_description": {
+          "gain": "Smanjite je ako vaš glas na vratima zvuči izobličeno."
+        }
+      }
+    },
+    "error": {
+      "invalid_host": "Ovo nije valjana lokalna IP adresa.",
+      "cannot_connect": "Zvono ne odgovara. Provjerite adresu i je li zvono priključeno na električnu mrežu."
+    },
+    "abort": {
+      "already_configured": "Ovo je zvono već postavljeno.",
+      "reconfigure_successful": "Spremljeno. Ponovno pokrenite Home Assistant za primjenu novih postavki."
+    }
+  },
+  "entity": {
+    "button": {
+      "test_sound": {
+        "name": "Probni zvuk"
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_connect": {
+      "message": "Zvono ne odgovara. Provjerite adresu i je li zvono priključeno na električnu mrežu."
+    }
+  },
+  "issues": {
+    "webrtc_missing": {
+      "title": "Nedostaje WebRTC Camera",
+      "description": "Gumb za razgovor treba integraciju WebRTC Camera autora AlexxIT. Instalirajte je putem Marketplacea, dodajte je i ponovno pokrenite Home Assistant."
+    },
+    "manual_config": {
+      "title": "Dodajte jedan redak u go2rtc",
+      "description": "Dodajte ovo pod `streams:` u konfiguraciji go2rtc. Ako sadrži popis `allow_paths`, ondje dodajte `python3`. Zatim ponovno pokrenite Home Assistant.\n\n```yaml\n{line}\n```"
+    },
+    "restart_required": {
+      "title": "Ponovno pokrenite Home Assistant",
+      "description": "Gumb za razgovor radi nakon ponovnog pokretanja."
+    }
+  }
+}

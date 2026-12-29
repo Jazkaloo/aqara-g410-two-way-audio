@@ -1,0 +1,60 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "description": "Gib di lokali IP-Adrässe vo de Türglogge ii. Gib de Türglogge im Router e feschti Adrässe.",
+        "data": {
+          "host": "IP-Adrässe",
+          "gain": "Luutstärchi a de Türglogge"
+        },
+        "data_description": {
+          "gain": "Mach sie liisliger, wenn dini Stimm a de Türe verzerrt tönt."
+        }
+      },
+      "reconfigure": {
+        "description": "Gib di lokali IP-Adrässe vo de Türglogge ii. Gib de Türglogge im Router e feschti Adrässe.",
+        "data": {
+          "host": "IP-Adrässe",
+          "gain": "Luutstärchi a de Türglogge"
+        },
+        "data_description": {
+          "gain": "Mach sie liisliger, wenn dini Stimm a de Türe verzerrt tönt."
+        }
+      }
+    },
+    "error": {
+      "invalid_host": "Das isch kei gültigi lokali IP-Adrässe.",
+      "cannot_connect": "D Türglogge antwortet nöd. Prüef d Adrässe und ob d Türglogge am Stromnetz isch."
+    },
+    "abort": {
+      "already_configured": "Die Türglogge isch scho iigrichtet.",
+      "reconfigure_successful": "Gspeicheret. Start Home Assistant neu, zum di neue Iistellige bruuche."
+    }
+  },
+  "entity": {
+    "button": {
+      "test_sound": {
+        "name": "Teschtton"
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_connect": {
+      "message": "D Türglogge antwortet nöd. Prüef d Adrässe und ob d Türglogge am Stromnetz isch."
+    }
+  },
+  "issues": {
+    "webrtc_missing": {
+      "title": "WebRTC Camera fählt",
+      "description": "De Redechnopf bruucht d Integration WebRTC Camera vo AlexxIT. Installier sie über de Marketplace, füeg sie dezue und start Home Assistant neu."
+    },
+    "manual_config": {
+      "title": "E Zile zu go2rtc dezuefüege",
+      "description": "Füeg das under `streams:` i dini go2rtc-Konfiguration ii. Wenn s dört e Lischte `allow_paths` het, füeg `python3` dezue. Start nachher Home Assistant neu.\n\n```yaml\n{line}\n```"
+    },
+    "restart_required": {
+      "title": "Home Assistant neu starte",
+      "description": "De Redechnopf funktioniert nach emne Neustart."
+    }
+  }
+}

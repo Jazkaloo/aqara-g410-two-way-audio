@@ -1,0 +1,60 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "description": "Vnesite lokalni naslov IP zvonca. V usmerjevalniku zvoncu dodelite stalen naslov.",
+        "data": {
+          "host": "Naslov IP",
+          "gain": "Glasnost pri zvoncu"
+        },
+        "data_description": {
+          "gain": "Znižajte jo, če je vaš glas pri vratih popačen."
+        }
+      },
+      "reconfigure": {
+        "description": "Vnesite lokalni naslov IP zvonca. V usmerjevalniku zvoncu dodelite stalen naslov.",
+        "data": {
+          "host": "Naslov IP",
+          "gain": "Glasnost pri zvoncu"
+        },
+        "data_description": {
+          "gain": "Znižajte jo, če je vaš glas pri vratih popačen."
+        }
+      }
+    },
+    "error": {
+      "invalid_host": "To ni veljaven lokalni naslov IP.",
+      "cannot_connect": "Zvonec se ne odziva. Preverite naslov in ali je zvonec priključen na električno omrežje."
+    },
+    "abort": {
+      "already_configured": "Ta zvonec je že nastavljen.",
+      "reconfigure_successful": "Shranjeno. Za uporabo novih nastavitev znova zaženite Home Assistant."
+    }
+  },
+  "entity": {
+    "button": {
+      "test_sound": {
+        "name": "Preizkusni zvok"
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_connect": {
+      "message": "Zvonec se ne odziva. Preverite naslov in ali je zvonec priključen na električno omrežje."
+    }
+  },
+  "issues": {
+    "webrtc_missing": {
+      "title": "Manjka WebRTC Camera",
+      "description": "Gumb za pogovor potrebuje integracijo WebRTC Camera avtorja AlexxIT. Namestite jo iz Tržnice (Marketplace), dodajte jo in znova zaženite Home Assistant."
+    },
+    "manual_config": {
+      "title": "Dodajte eno vrstico v go2rtc",
+      "description": "Dodajte to pod `streams:` v konfiguracijo go2rtc. Če vsebuje seznam `allow_paths`, tja dodajte `python3`. Nato znova zaženite Home Assistant.\n\n```yaml\n{line}\n```"
+    },
+    "restart_required": {
+      "title": "Znova zaženite Home Assistant",
+      "description": "Gumb za pogovor deluje po ponovnem zagonu."
+    }
+  }
+}

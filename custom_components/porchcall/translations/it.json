@@ -1,0 +1,60 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "description": "Inserisci l'indirizzo IP locale del campanello. Assegna al campanello un indirizzo fisso nel router.",
+        "data": {
+          "host": "Indirizzo IP",
+          "gain": "Volume al campanello"
+        },
+        "data_description": {
+          "gain": "Abbassalo se la tua voce risulta distorta alla porta."
+        }
+      },
+      "reconfigure": {
+        "description": "Inserisci l'indirizzo IP locale del campanello. Assegna al campanello un indirizzo fisso nel router.",
+        "data": {
+          "host": "Indirizzo IP",
+          "gain": "Volume al campanello"
+        },
+        "data_description": {
+          "gain": "Abbassalo se la tua voce risulta distorta alla porta."
+        }
+      }
+    },
+    "error": {
+      "invalid_host": "Questo non è un indirizzo IP locale valido.",
+      "cannot_connect": "Il campanello non risponde. Controlla l'indirizzo e che il campanello sia alimentato dalla rete elettrica."
+    },
+    "abort": {
+      "already_configured": "Questo campanello è già configurato.",
+      "reconfigure_successful": "Salvato. Riavvia Home Assistant per usare le nuove impostazioni."
+    }
+  },
+  "entity": {
+    "button": {
+      "test_sound": {
+        "name": "Suono di prova"
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_connect": {
+      "message": "Il campanello non risponde. Controlla l'indirizzo e che il campanello sia alimentato dalla rete elettrica."
+    }
+  },
+  "issues": {
+    "webrtc_missing": {
+      "title": "Manca WebRTC Camera",
+      "description": "Il pulsante per parlare richiede l'integrazione WebRTC Camera di AlexxIT. Installala dal Marketplace, aggiungila e riavvia Home Assistant."
+    },
+    "manual_config": {
+      "title": "Aggiungi una riga a go2rtc",
+      "description": "Aggiungi questo sotto `streams:` nella configurazione di go2rtc. Se contiene un elenco `allow_paths`, aggiungi lì `python3`. Poi riavvia Home Assistant.\n\n```yaml\n{line}\n```"
+    },
+    "restart_required": {
+      "title": "Riavvia Home Assistant",
+      "description": "Il pulsante per parlare funziona dopo un riavvio."
+    }
+  }
+}

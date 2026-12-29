@@ -1,0 +1,15 @@
+# Action for your doorbell automation: tap the notification to open the dashboard
+# with the talk button. Replace the phone and the dashboard path.
+actions:
+  - action: timer.start
+    target:
+      entity_id: timer.doorbell_view
+    data:
+      duration: "00:05:00"
+  - action: notify.mobile_app_your_phone
+    data:
+      title: Doorbell
+      message: Somebody is at the door
+      data:
+        url: /your-dashboard/home          # iPhone
+        clickAction: /your-dashboard/home  # Android

@@ -1,0 +1,60 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "description": "Podaj lokalny adres IP dzwonka. Przypisz dzwonkowi stały adres w routerze.",
+        "data": {
+          "host": "Adres IP",
+          "gain": "Głośność przy dzwonku"
+        },
+        "data_description": {
+          "gain": "Zmniejsz, jeśli Twój głos przy drzwiach jest zniekształcony."
+        }
+      },
+      "reconfigure": {
+        "description": "Podaj lokalny adres IP dzwonka. Przypisz dzwonkowi stały adres w routerze.",
+        "data": {
+          "host": "Adres IP",
+          "gain": "Głośność przy dzwonku"
+        },
+        "data_description": {
+          "gain": "Zmniejsz, jeśli Twój głos przy drzwiach jest zniekształcony."
+        }
+      }
+    },
+    "error": {
+      "invalid_host": "To nie jest prawidłowy lokalny adres IP.",
+      "cannot_connect": "Dzwonek nie odpowiada. Sprawdź adres i to, czy dzwonek jest podłączony do zasilania sieciowego."
+    },
+    "abort": {
+      "already_configured": "Ten dzwonek jest już skonfigurowany.",
+      "reconfigure_successful": "Zapisano. Uruchom ponownie Home Assistant, aby użyć nowych ustawień."
+    }
+  },
+  "entity": {
+    "button": {
+      "test_sound": {
+        "name": "Dźwięk testowy"
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_connect": {
+      "message": "Dzwonek nie odpowiada. Sprawdź adres i to, czy dzwonek jest podłączony do zasilania sieciowego."
+    }
+  },
+  "issues": {
+    "webrtc_missing": {
+      "title": "Brak WebRTC Camera",
+      "description": "Przycisk rozmowy wymaga integracji WebRTC Camera autorstwa AlexxIT. Zainstaluj ją z Katalogu społeczności (Marketplace), dodaj i uruchom ponownie Home Assistant."
+    },
+    "manual_config": {
+      "title": "Dodaj jeden wiersz do go2rtc",
+      "description": "Dodaj to w sekcji `streams:` w konfiguracji go2rtc. Jeśli zawiera listę `allow_paths`, dodaj do niej `python3`. Następnie uruchom ponownie Home Assistant.\n\n```yaml\n{line}\n```"
+    },
+    "restart_required": {
+      "title": "Uruchom ponownie Home Assistant",
+      "description": "Przycisk rozmowy działa po ponownym uruchomieniu."
+    }
+  }
+}

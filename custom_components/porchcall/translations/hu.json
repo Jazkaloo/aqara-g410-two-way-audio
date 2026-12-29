@@ -1,0 +1,60 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "description": "Adja meg a csengő helyi IP-címét. Rendeljen a csengőhöz állandó címet a routerben.",
+        "data": {
+          "host": "IP-cím",
+          "gain": "Hangerő a csengőnél"
+        },
+        "data_description": {
+          "gain": "Csökkentse, ha a hangja torzan szól az ajtónál."
+        }
+      },
+      "reconfigure": {
+        "description": "Adja meg a csengő helyi IP-címét. Rendeljen a csengőhöz állandó címet a routerben.",
+        "data": {
+          "host": "IP-cím",
+          "gain": "Hangerő a csengőnél"
+        },
+        "data_description": {
+          "gain": "Csökkentse, ha a hangja torzan szól az ajtónál."
+        }
+      }
+    },
+    "error": {
+      "invalid_host": "Ez nem érvényes helyi IP-cím.",
+      "cannot_connect": "A csengő nem válaszol. Ellenőrizze a címet, és hogy a csengő hálózati áramot kap-e."
+    },
+    "abort": {
+      "already_configured": "Ez a csengő már be van állítva.",
+      "reconfigure_successful": "Mentve. Az új beállítások használatához indítsa újra a Home Assistantot."
+    }
+  },
+  "entity": {
+    "button": {
+      "test_sound": {
+        "name": "Teszthang"
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_connect": {
+      "message": "A csengő nem válaszol. Ellenőrizze a címet, és hogy a csengő hálózati áramot kap-e."
+    }
+  },
+  "issues": {
+    "webrtc_missing": {
+      "title": "Hiányzik a WebRTC Camera",
+      "description": "A beszédgombhoz szükség van AlexxIT WebRTC Camera integrációjára. Telepítse a Marketplace-ről, adja hozzá, majd indítsa újra a Home Assistantot."
+    },
+    "manual_config": {
+      "title": "Adjon hozzá egy sort a go2rtc-hez",
+      "description": "Adja hozzá ezt a `streams:` alá a go2rtc konfigurációjában. Ha van benne `allow_paths` lista, vegye fel oda a `python3` elemet. Ezután indítsa újra a Home Assistantot.\n\n```yaml\n{line}\n```"
+    },
+    "restart_required": {
+      "title": "Indítsa újra a Home Assistantot",
+      "description": "A beszédgomb újraindítás után működik."
+    }
+  }
+}

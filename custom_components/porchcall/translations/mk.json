@@ -1,0 +1,60 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "description": "Внеси ја локалната IP-адреса на ѕвончето. Додели му на ѕвончето постојана адреса во рутерот.",
+        "data": {
+          "host": "IP-адреса",
+          "gain": "Јачина на звук кај ѕвончето"
+        },
+        "data_description": {
+          "gain": "Намали ја ако твојот глас звучи изобличено кај вратата."
+        }
+      },
+      "reconfigure": {
+        "description": "Внеси ја локалната IP-адреса на ѕвончето. Додели му на ѕвончето постојана адреса во рутерот.",
+        "data": {
+          "host": "IP-адреса",
+          "gain": "Јачина на звук кај ѕвончето"
+        },
+        "data_description": {
+          "gain": "Намали ја ако твојот глас звучи изобличено кај вратата."
+        }
+      }
+    },
+    "error": {
+      "invalid_host": "Ова не е важечка локална IP-адреса.",
+      "cannot_connect": "Ѕвончето не одговара. Провери ја адресата и дали ѕвончето е приклучено на струја."
+    },
+    "abort": {
+      "already_configured": "Ова ѕвонче е веќе поставено.",
+      "reconfigure_successful": "Зачувано. Рестартирај го Home Assistant за да се користат новите поставки."
+    }
+  },
+  "entity": {
+    "button": {
+      "test_sound": {
+        "name": "Пробен звук"
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_connect": {
+      "message": "Ѕвончето не одговара. Провери ја адресата и дали ѕвончето е приклучено на струја."
+    }
+  },
+  "issues": {
+    "webrtc_missing": {
+      "title": "Недостига WebRTC Camera",
+      "description": "Копчето за разговор ја бара интеграцијата WebRTC Camera од AlexxIT. Инсталирај ја преку Marketplace, додај ја и рестартирај го Home Assistant."
+    },
+    "manual_config": {
+      "title": "Додај еден ред во go2rtc",
+      "description": "Додај го ова под `streams:` во конфигурацијата на go2rtc. Ако има листа `allow_paths`, додај `python3` таму. Потоа рестартирај го Home Assistant.\n\n```yaml\n{line}\n```"
+    },
+    "restart_required": {
+      "title": "Рестартирај го Home Assistant",
+      "description": "Копчето за разговор работи по рестартирање."
+    }
+  }
+}

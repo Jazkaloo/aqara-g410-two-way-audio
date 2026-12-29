@@ -1,0 +1,60 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "description": "Gib die lokale IP-Adresse der Türklingel ein. Weise der Türklingel im Router eine feste Adresse zu.",
+        "data": {
+          "host": "IP-Adresse",
+          "gain": "Lautstärke an der Türklingel"
+        },
+        "data_description": {
+          "gain": "Verringere sie, wenn deine Stimme an der Tür verzerrt klingt."
+        }
+      },
+      "reconfigure": {
+        "description": "Gib die lokale IP-Adresse der Türklingel ein. Weise der Türklingel im Router eine feste Adresse zu.",
+        "data": {
+          "host": "IP-Adresse",
+          "gain": "Lautstärke an der Türklingel"
+        },
+        "data_description": {
+          "gain": "Verringere sie, wenn deine Stimme an der Tür verzerrt klingt."
+        }
+      }
+    },
+    "error": {
+      "invalid_host": "Das ist keine gültige lokale IP-Adresse.",
+      "cannot_connect": "Die Türklingel antwortet nicht. Prüfe die Adresse und ob die Türklingel am Stromnetz hängt."
+    },
+    "abort": {
+      "already_configured": "Diese Türklingel ist bereits eingerichtet.",
+      "reconfigure_successful": "Gespeichert. Starte Home Assistant neu, um die neuen Einstellungen zu verwenden."
+    }
+  },
+  "entity": {
+    "button": {
+      "test_sound": {
+        "name": "Testton"
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_connect": {
+      "message": "Die Türklingel antwortet nicht. Prüfe die Adresse und ob die Türklingel am Stromnetz hängt."
+    }
+  },
+  "issues": {
+    "webrtc_missing": {
+      "title": "WebRTC Camera fehlt",
+      "description": "Der Sprechknopf benötigt die Integration WebRTC Camera von AlexxIT. Installiere sie über den Marketplace, füge sie hinzu und starte Home Assistant neu."
+    },
+    "manual_config": {
+      "title": "Eine Zeile zu go2rtc hinzufügen",
+      "description": "Füge dies unter `streams:` in deine go2rtc-Konfiguration ein. Wenn sie eine Liste `allow_paths` enthält, ergänze dort `python3`. Starte danach Home Assistant neu.\n\n```yaml\n{line}\n```"
+    },
+    "restart_required": {
+      "title": "Home Assistant neu starten",
+      "description": "Der Sprechknopf funktioniert nach einem Neustart."
+    }
+  }
+}

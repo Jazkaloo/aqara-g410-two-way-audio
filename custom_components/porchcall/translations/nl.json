@@ -1,0 +1,60 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "description": "Vul het lokale IP-adres van de deurbel in. Geef de deurbel een vast adres in je router.",
+        "data": {
+          "host": "IP-adres",
+          "gain": "Volume bij de deurbel"
+        },
+        "data_description": {
+          "gain": "Zet dit lager als je stem aan de deur vervormt."
+        }
+      },
+      "reconfigure": {
+        "description": "Vul het lokale IP-adres van de deurbel in. Geef de deurbel een vast adres in je router.",
+        "data": {
+          "host": "IP-adres",
+          "gain": "Volume bij de deurbel"
+        },
+        "data_description": {
+          "gain": "Zet dit lager als je stem aan de deur vervormt."
+        }
+      }
+    },
+    "error": {
+      "invalid_host": "Dit is geen geldig lokaal IP-adres.",
+      "cannot_connect": "De deurbel antwoordt niet. Controleer het adres en of de deurbel op vaste stroom zit."
+    },
+    "abort": {
+      "already_configured": "Deze deurbel is al ingesteld.",
+      "reconfigure_successful": "Opgeslagen. Herstart Home Assistant om de nieuwe instellingen te gebruiken."
+    }
+  },
+  "entity": {
+    "button": {
+      "test_sound": {
+        "name": "Testgeluid"
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_connect": {
+      "message": "De deurbel antwoordt niet. Controleer het adres en of de deurbel op vaste stroom zit."
+    }
+  },
+  "issues": {
+    "webrtc_missing": {
+      "title": "WebRTC Camera ontbreekt",
+      "description": "De praatknop heeft de integratie WebRTC Camera van AlexxIT nodig. Installeer die via Marketplace, voeg hem toe en herstart Home Assistant."
+    },
+    "manual_config": {
+      "title": "Voeg één regel toe aan go2rtc",
+      "description": "Zet dit onder `streams:` in je go2rtc-configuratie. Staat er een lijst `allow_paths` in, voeg daar dan `python3` aan toe. Herstart daarna Home Assistant.\n\n```yaml\n{line}\n```"
+    },
+    "restart_required": {
+      "title": "Herstart Home Assistant",
+      "description": "De praatknop werkt na een herstart."
+    }
+  }
+}

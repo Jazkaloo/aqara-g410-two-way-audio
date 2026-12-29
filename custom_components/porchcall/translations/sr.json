@@ -1,0 +1,60 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "description": "Унесите локалну IP адресу звона. У рутеру доделите звону сталну адресу.",
+        "data": {
+          "host": "IP адреса",
+          "gain": "Јачина звука на звону"
+        },
+        "data_description": {
+          "gain": "Смањите је ако ваш глас на вратима звучи изобличено."
+        }
+      },
+      "reconfigure": {
+        "description": "Унесите локалну IP адресу звона. У рутеру доделите звону сталну адресу.",
+        "data": {
+          "host": "IP адреса",
+          "gain": "Јачина звука на звону"
+        },
+        "data_description": {
+          "gain": "Смањите је ако ваш глас на вратима звучи изобличено."
+        }
+      }
+    },
+    "error": {
+      "invalid_host": "Ово није исправна локална IP адреса.",
+      "cannot_connect": "Звоно не одговара. Проверите адресу и да ли је звоно прикључено на електричну мрежу."
+    },
+    "abort": {
+      "already_configured": "Ово звоно је већ подешено.",
+      "reconfigure_successful": "Сачувано. Поново покрените Home Assistant да бисте користили нова подешавања."
+    }
+  },
+  "entity": {
+    "button": {
+      "test_sound": {
+        "name": "Пробни звук"
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_connect": {
+      "message": "Звоно не одговара. Проверите адресу и да ли је звоно прикључено на електричну мрежу."
+    }
+  },
+  "issues": {
+    "webrtc_missing": {
+      "title": "Недостаје WebRTC Camera",
+      "description": "Дугме за разговор захтева интеграцију WebRTC Camera аутора AlexxIT. Инсталирајте је преко продавнице Marketplace, додајте је и поново покрените Home Assistant."
+    },
+    "manual_config": {
+      "title": "Додајте један ред у go2rtc",
+      "description": "Додајте ово испод `streams:` у конфигурацији go2rtc. Ако садржи листу `allow_paths`, тамо додајте `python3`. Затим поново покрените Home Assistant.\n\n```yaml\n{line}\n```"
+    },
+    "restart_required": {
+      "title": "Поново покрените Home Assistant",
+      "description": "Дугме за разговор ради након поновног покретања."
+    }
+  }
+}

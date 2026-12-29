@@ -1,0 +1,60 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "description": "Cuir isteach seoladh IP áitiúil an chloigín dorais. Tabhair seoladh seasta don chloigín i do ródaire.",
+        "data": {
+          "host": "Seoladh IP",
+          "gain": "Airde fuaime ag an gcloigín dorais"
+        },
+        "data_description": {
+          "gain": "Ísligh í má tá do ghlór as riocht ag an doras."
+        }
+      },
+      "reconfigure": {
+        "description": "Cuir isteach seoladh IP áitiúil an chloigín dorais. Tabhair seoladh seasta don chloigín i do ródaire.",
+        "data": {
+          "host": "Seoladh IP",
+          "gain": "Airde fuaime ag an gcloigín dorais"
+        },
+        "data_description": {
+          "gain": "Ísligh í má tá do ghlór as riocht ag an doras."
+        }
+      }
+    },
+    "error": {
+      "invalid_host": "Ní seoladh IP áitiúil bailí é seo.",
+      "cannot_connect": "Níl an cloigín dorais ag freagairt. Seiceáil an seoladh agus go bhfuil an cloigín ceangailte leis an bpríomhlíonra leictreachais."
+    },
+    "abort": {
+      "already_configured": "Tá an cloigín dorais seo socraithe cheana féin.",
+      "reconfigure_successful": "Sábháilte. Atosaigh Home Assistant chun na socruithe nua a úsáid."
+    }
+  },
+  "entity": {
+    "button": {
+      "test_sound": {
+        "name": "Fuaim tástála"
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_connect": {
+      "message": "Níl an cloigín dorais ag freagairt. Seiceáil an seoladh agus go bhfuil an cloigín ceangailte leis an bpríomhlíonra leictreachais."
+    }
+  },
+  "issues": {
+    "webrtc_missing": {
+      "title": "Tá WebRTC Camera ar iarraidh",
+      "description": "Teastaíonn an comhtháthú WebRTC Camera ó AlexxIT don chnaipe cainte. Suiteáil é ón Margadh (Marketplace), cuir leis é agus atosaigh Home Assistant."
+    },
+    "manual_config": {
+      "title": "Cuir líne amháin le go2rtc",
+      "description": "Cuir é seo faoi `streams:` i do chumraíocht go2rtc. Má tá liosta `allow_paths` inti, cuir `python3` leis. Ansin atosaigh Home Assistant.\n\n```yaml\n{line}\n```"
+    },
+    "restart_required": {
+      "title": "Atosaigh Home Assistant",
+      "description": "Oibríonn an cnaipe cainte tar éis atosaithe."
+    }
+  }
+}
