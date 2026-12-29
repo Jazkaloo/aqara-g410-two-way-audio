@@ -7,7 +7,7 @@
 
 **Two-way audio for the Aqara G410 in Home Assistant**
 
-Talk with the visitor at your **Aqara Doorbell Camera Hub G410** from a Home Assistant dashboard. You hear the visitor and the visitor hears you, **at the same time**. No push-to-talk and no Aqara cloud.
+Talk with the visitor at your **Aqara Doorbell Camera Hub G410** from a Home Assistant dashboard. You hear the visitor and the visitor hears you, **at the same time**. No push-to-talk and no Aqara cloud. Your own Home Assistant assistant can greet the visitor until you take the call.
 
 > **Status: early version.** It works for us, tested on one G410. Use it at your own risk. This project is not affiliated with or endorsed by Aqara.
 
@@ -18,7 +18,7 @@ Talk with the visitor at your **Aqara Doorbell Camera Hub G410** from a Home Ass
 - A talk button for your dashboard: tap to start, tap again to stop.
 - Both directions stay open. The card reduces howling, and the echo you get because the doorbell hears its own speaker.
 - Works away from home too, if Home Assistant has a TURN server (see below).
-- An **assistant at the door**: your Home Assistant assistant greets the visitor, or speaks sentences you wrote yourself. You turn it on and off on the card.
+- An **assistant at the door**: your Home Assistant assistant greets the visitor, or speaks sentences you wrote yourself. You turn it on and off on the card, and it stops talking as soon as you take the call.
 - A **test sound** button, so you can check the speaker without a phone.
 - Speaks 43 European languages and variants.
 - Reconnects the sound of the visitor by itself when it drops.
@@ -34,7 +34,7 @@ Talk with the visitor at your **Aqara Doorbell Camera Hub G410** from a Home Ass
 | Home Assistant | 2026.12.3 (Home Assistant OS) |
 | WebRTC Camera | 3.7.1 (go2rtc 1.10.0) |
 
-The call itself was tested with these phones when the script and the card were still installed by hand. The Marketplace package around them is newer and has only been tested in a test setup with a simulated doorbell so far.
+What we have checked at a real front door so far: the test sound, the assistant that greets the visitor when the bell rings, and its on/off button. Calls worked well on these phones when the script and the card were still installed by hand. In the first call with the Marketplace package the visitor could not be heard on the Oppo. Version 0.1.2 contains a fix for that, which still has to be confirmed in a real call.
 
 The Aqara G400 is said to use the same voice protocol, but we have not tested it. Reports are welcome.
 
@@ -59,10 +59,13 @@ The Aqara G400 is said to use the same voice protocol, but we have not tested it
 5. Press **Test sound** on the device page. You should hear two tones at the door.
 6. Add *WebRTC Camera* under *Devices & services* if you have not done that yet, and restart Home Assistant once more.
 7. Refresh the page, or close the Home Assistant app completely and open it again, so that it loads the new card. Then add the card **PorchCall button** to your dashboard and choose the camera from step 1.
+8. Optional: let an [assistant](#assistant-at-the-door) speak at the door.
 
 If anything is missing, you will see it under *Settings > System > Repairs*.
 
 **You already have a `go2rtc.yaml`?** The integration never changes a file it did not make. Repairs then shows what you have to add.
+
+**What PorchCall adds to your configuration:** a copy of the card in `www/porchcall`, one dashboard resource, and `go2rtc.yaml` if you did not have one. All of it is removed when you remove the integration.
 
 **External go2rtc or Frigate?** Not tested. Copy `talk.py` to a place where that go2rtc can read it, use that path in the line from Repairs, and make sure Python 3 and FFmpeg are available there.
 
@@ -127,7 +130,8 @@ The card uses the STUN and TURN servers that Home Assistant offers. With a TURN 
 - **The card shows "Configuration error" right after installing:** refresh the page once, or close the app completely and open it again. If you manage dashboard resources in YAML, the same can happen after a restart; add `/local/porchcall/porchcall-card.js` as a module there to prevent it.
 - **Your voice is distorted at the door:** lower the volume of the integration (*Reconfigure*) or the speaker volume in the Aqara app.
 - **"Doorbell not reachable":** open Repairs, check the address, and restart Home Assistant.
-- **You do not hear the visitor:** the button shows the reason in brackets. Check that the doorbell is on wired power. Check that the camera has sound in Home Assistant.
+- **You do not hear the visitor:** the button shows the reason in brackets. Check that the doorbell is on wired power. Check that the camera has sound in Home Assistant. On Android, turn up the volume during the call, because calls have their own volume, and check that the sound does not go to a Bluetooth device. With `show_level: true` the card shows whether sound of the visitor arrives.
+- **The assistant says nothing:** check that its button on the card is on, and try the button *Let the assistant speak*. It greets visitors by itself only if you made an automation for it.
 - **Log:** `custom_components/porchcall/porchcall.log` contains times and levels, never audio. After each call the phone adds a line that tells how much sound of the visitor it received and how loud that was. *Download diagnostics* on the integration page includes the last lines, without the address of the doorbell.
 
 ## Limitations
