@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.1
+
+- Less delay from the phone to the door. The doorbell plays everything back to back, so delay that built up once stayed for the whole call. Part of the silence between sentences is now left out, so that the doorbell can catch up. Speech is never left out. Measured with a simulated doorbell; the buffer of the doorbell itself is unknown
+- The log shows how much silence was left out
+
 ## 0.3.0
 
 - Much less delay: you hear the visitor about 0.4 seconds later instead of 2 to 3 seconds, and the first sound comes sooner (measured in a test setup). A new camera entity passes on the stream of your doorbell without the detour through FFmpeg

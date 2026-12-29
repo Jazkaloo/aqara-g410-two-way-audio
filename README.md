@@ -35,7 +35,7 @@ Talk with the visitor at your **Aqara Doorbell Camera Hub G410** from a Home Ass
 | Home Assistant | 2026.12.3 (Home Assistant OS) |
 | WebRTC Camera | 3.7.1 (go2rtc 1.10.0) |
 
-Checked at a real front door with the Marketplace package: a call of a minute with the Oppo in both directions, the test sound, the assistant that greets the visitor when the bell rings, its on/off button, and that it stops when somebody takes the call. The direct route for the sound, new in version 0.3.0, has so far only been tested with a simulated camera.
+Checked at a real front door with the Marketplace package: a call of a minute with the Oppo in both directions, the test sound, the assistant that greets the visitor when the bell rings, its on/off button, and that it stops when somebody takes the call. The direct route for the sound of the visitor (since 0.3.0) was checked in the same way, with an iPhone and an Android phone. The shorter delay towards the door (0.3.1) has so far only been tested with a simulated doorbell.
 
 The Aqara G400 is said to use the same voice protocol, but we have not tested it. Reports are welcome.
 
@@ -128,6 +128,8 @@ Home Assistant sends a *Generic Camera* through FFmpeg first. In our test setup 
 - It finds the *Generic Camera* or *ONVIF* camera with the address of your doorbell by itself. If there is none, the entity is unavailable. The stream address with the password is not stored a second time.
 - The card uses it automatically. If it does not work, the card switches to the `camera` you chose.
 - Use this entity for the video on your dashboard as well. The picture then takes the same direct route, and the doorbell has to send only one stream.
+
+The other way, from the phone to the door, takes about 0.25 seconds in our test setup, most of it for the AAC audio the doorbell requires. The doorbell adds a delay of its own that we cannot measure. It plays everything back to back, so PorchCall leaves out part of the silence between your sentences to let it catch up.
 
 ## Away from home
 

@@ -38,6 +38,8 @@ MAX_S = 180        # safety stop
 RETRY_S = 1.0      # pause between connection attempts
 BEHIND_S = 0.20    # further behind than this: catch up by dropping old audio
 CAUGHT_UP_S = 0.04
+PAUSE_S = 0.30     # silence after which a pause in the speech has begun
+TRIM_S = 0.50      # at most this much of every pause is left out, see Pauses
 LOG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "porchcall.log")
 
 
@@ -164,6 +166,33 @@ class Session:
                 s.close()
 
 
+class Pauses:
+    """Use the silence between sentences to get rid of delay.
+
+    The doorbell plays everything back to back, so whatever delay it builds up itself (for example while
+    its speaker starts) stays for the whole call, and this script cannot see it. Leaving out part of a
+    pause lets the doorbell catch up. Only silence is left out, never speech.
+    """
+
+    def __init__(self):
+        self.floor, self.quiet_s, self.trimmed_s = 300.0, 0.0, 0.0
+
+    def leave_out(self, levels, behind):
+        """Return True if this piece of audio may be left out."""
+        peak, length = max(levels), len(levels) / 8000.0
+        self.floor = min(peak, self.floor * 1.005 + 0.1)   # background noise: quickly down, slowly up
+        if peak > min(max(200.0, self.floor * 2.5), 600.0):
+            self.quiet_s = self.trimmed_s = 0.0
+            return False
+        self.quiet_s += length
+        if behind > CAUGHT_UP_S and self.quiet_s > 0.06:
+            return True
+        if self.quiet_s > PAUSE_S and self.trimmed_s < TRIM_S:
+            self.trimmed_s += length
+            return True
+        return False
+
+
 class Finished(Exception):
     pass
 
@@ -258,6 +287,7 @@ def main():
     started, next_try, reason = time.monotonic(), 0.0, "microphone off"
     interrupted = False
     clock, catching_up, dropped = 0.0, False, 0
+    pauses, trimmed = Pauses(), 0
 
     def close_session():
         session, st["session"] = st["session"], None
@@ -309,9 +339,12 @@ def main():
             if catching_up:
                 dropped += len(data)
                 continue
+            levels = [LEVEL[b] for b in data]
+            if not announce and pauses.leave_out(levels, clock - now):
+                trimmed += len(data)
+                continue
             clock += len(data) / 8000.0
             st["bytes"] += len(data)
-            levels = [LEVEL[b] for b in data]
             st["peak"] = max(st["peak"], max(levels))
             st["sum"] += sum(levels)
             ff.stdin.write(data)
@@ -334,9 +367,9 @@ def main():
             reader.join(timeout=1)
             time.sleep(0.2)
             close_session()
-        log("done (%s): %.1f s audio, %.1f s dropped to catch up, %d frames, peak %d %%, mean %.1f %%, "
+        log("done (%s): %.1f s audio, %.1f s dropped to catch up, %.1f s of pauses left out, %d frames, peak %d %%, mean %.1f %%, "
             "%d refused, %d heartbeats answered"
-            % (reason, st["bytes"] / 8000.0, dropped / 8000.0, st["frames"], st["peak"] * 100 // 32256,
+            % (reason, st["bytes"] / 8000.0, dropped / 8000.0, trimmed / 8000.0, st["frames"], st["peak"] * 100 // 32256,
                st["sum"] * 100 / max(st["bytes"], 1) / 32256, st["refused"], st["heartbeats"]))
     if interrupted:
         sys.exit(4)
