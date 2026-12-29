@@ -102,6 +102,13 @@ class PorchCallCard extends HTMLElement {
     return fits(states[this._switch]) ? states[this._switch] : undefined;
   }
 
+  /* The camera of the integration for this doorbell, if it found the one with the stream. */
+  _directCamera() {
+    const states = this._hass?.states || {};
+    return Object.keys(states).find((id) => id.startsWith('camera.') && states[id].state !== 'unavailable'
+      && states[id].attributes.porchcall_stream === this._c.stream);
+  }
+
   _showAssistant() {
     const state = this._findSwitch(), button = this.shadowRoot.querySelector('.assistant');
     button.hidden = !state;
@@ -459,7 +466,9 @@ class PorchCallCard extends HTMLElement {
     try {
       if (!s.audio) { s.audio = new Audio(); s.audio.autoplay = true; }
       const audio = s.audio;
-      const entity_id = this._c.camera;
+      /* first the direct camera of the integration, which has much less delay; if it fails the other one */
+      const direct = (s.attempts || 0) % 2 === 0 && this._directCamera();
+      const entity_id = direct || this._c.camera;
       const outgoing = [], incoming = [];
       let id;
       const send = (candidate) => this._hass.callWS({ type: 'camera/webrtc/candidate', entity_id, session_id: id, candidate }).catch(() => {});
@@ -482,13 +491,19 @@ class PorchCallCard extends HTMLElement {
       /* connected but no sound: reconnect after 4 s without data (12 s at the start) */
       let bytes = 0, lastData = performance.now() + 8000;
       watchdog = setInterval(async () => {
-        let total = 0;
-        try { (await pc.getStats()).forEach((x) => { if (x.type === 'inbound-rtp') total += x.bytesReceived || 0; }); } catch (e) { return; }
+        let total = 0, wait = 0, played = 0;
+        try {
+          (await pc.getStats()).forEach((x) => {
+            if (x.type !== 'inbound-rtp') return;
+            total += x.bytesReceived || 0; wait += x.jitterBufferDelay || 0; played += x.jitterBufferEmittedCount || 0;
+          });
+        } catch (e) { return; }
         if (!active()) return;
         if (total > bytes) {
           s.received = (s.received || 0) + total - bytes;
           bytes = total; lastData = performance.now();
           s.firstSound = s.firstSound || lastData - s.begin;
+          s.direct = !!direct; s.buffer = played ? wait / played * 1000 : 0;
           if (s.notice && !s.refused) { tell(''); }
           if (total > 40000) s.attempts = 0;
         } else if (performance.now() - lastData > 4000) retry(bytes ? 'no more sound' : 'no sound received');
@@ -534,6 +549,8 @@ class PorchCallCard extends HTMLElement {
       damping: !!s.damperTimer,
       first_sound_ms: Math.round(s.firstSound || 0),
       reason: s.reason || '',
+      direct: !!s.direct,
+      buffer_ms: Math.round(s.buffer || 0),
     }).catch(() => {});
   }
 

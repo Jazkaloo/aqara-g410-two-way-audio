@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0
+
+- Much less delay: you hear the visitor about 0.4 seconds later instead of 2 to 3 seconds, and the first sound comes sooner (measured in a test setup). A new camera entity passes on the stream of your doorbell without the detour through FFmpeg
+- The card falls back to the camera you chose if the direct route fails
+- The log shows which route was used and how much sound was buffered
+
 ## 0.2.4
 
 - Fixed: you did not hear the visitor on a phone that only allows sound to start shortly after a tap (seen on an Oppo). If the camera needed more than a few seconds to start, the phone refused the sound for the whole call

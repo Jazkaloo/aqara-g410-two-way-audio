@@ -14,6 +14,7 @@
   ],
   "config_flow": true,
   "dependencies": [
+    "camera",
     "frontend",
     "http",
     "lovelace",
@@ -24,5 +25,5 @@
   "iot_class": "local_push",
   "issue_tracker": "https://github.com/Jazkaloo/aqara-g410-two-way-audio/issues",
   "requirements": [],
-  "version": "0.2.4"
+  "version": "0.3.0"
 }

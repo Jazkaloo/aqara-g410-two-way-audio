@@ -20,6 +20,7 @@ Talk with the visitor at your **Aqara Doorbell Camera Hub G410** from a Home Ass
 - Works away from home too, if Home Assistant has a TURN server (see below).
 - An **assistant at the door**: your Home Assistant assistant greets the visitor, or speaks sentences you wrote yourself. You turn it on and off on the card, and it stops talking as soon as you take the call.
 - A **test sound** button, so you can check the speaker without a phone.
+- **Little delay**: the sound of the visitor takes a direct route, see below.
 - Speaks 43 European languages and variants.
 - Reconnects the sound of the visitor by itself when it drops.
 - Drops old audio after a network hiccup, so your voice does not stay behind for the rest of the call.
@@ -34,7 +35,7 @@ Talk with the visitor at your **Aqara Doorbell Camera Hub G410** from a Home Ass
 | Home Assistant | 2026.12.3 (Home Assistant OS) |
 | WebRTC Camera | 3.7.1 (go2rtc 1.10.0) |
 
-What we have checked at a real front door so far: the test sound, the assistant that greets the visitor when the bell rings, and its on/off button. Calls worked well on these phones when the script and the card were still installed by hand. In the first calls with the Marketplace package the visitor could not be heard on the Oppo, because the phone refused to start the sound. We reproduced that and fixed it in version 0.2.4. The fix still has to be confirmed in a real call.
+Checked at a real front door with the Marketplace package: a call of a minute with the Oppo in both directions, the test sound, the assistant that greets the visitor when the bell rings, its on/off button, and that it stops when somebody takes the call. The direct route for the sound, new in version 0.3.0, has so far only been tested with a simulated camera.
 
 The Aqara G400 is said to use the same voice protocol, but we have not tested it. Reports are welcome.
 
@@ -119,6 +120,14 @@ Good to know:
 - A call always goes first. The assistant stops as soon as somebody taps the talk button, and does not speak during a call.
 - The assistant can know things about your home. PorchCall tells it to keep those to itself, but choose an assistant without access to private data if you want to be sure.
 - An AI in the cloud can cost money for each greeting.
+
+## Delay
+
+Home Assistant sends a *Generic Camera* through FFmpeg first. In our test setup the sound then arrived 2 to 3 seconds late, and the first sound took 6 to 8 seconds. PorchCall therefore adds its own camera entity, which passes on the same stream without that detour: 0.4 seconds, and sound after 1 second. Expect a bit more with a real doorbell and mobile internet.
+
+- It finds the *Generic Camera* or *ONVIF* camera with the address of your doorbell by itself. If there is none, the entity is unavailable. The stream address with the password is not stored a second time.
+- The card uses it automatically. If it does not work, the card switches to the `camera` you chose.
+- Use this entity for the video on your dashboard as well. The picture then takes the same direct route, and the doorbell has to send only one stream.
 
 ## Away from home
 
