@@ -3,18 +3,23 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Any
 
+import voluptuous as vol
+
+from homeassistant.components import websocket_api
 from homeassistant.components.frontend import add_extra_js_url
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_HOST, CONF_URL, Platform
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import config_validation as cv, issue_registry as ir
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.loader import async_get_integration
 
 from . import go2rtc_config
 from .const import CARD_URL, CONF_GAIN, CONF_STREAM, DOMAIN, ISSUES, README
+from .talk import log
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 PLATFORMS = [Platform.BUTTON]
@@ -28,7 +33,43 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     )
     integration = await async_get_integration(hass, DOMAIN)
     add_extra_js_url(hass, f"{CARD_URL}?v={integration.version}")
+    websocket_api.async_register_command(hass, ws_report)
     return True
+
+
+NUMBER = vol.All(vol.Coerce(float), vol.Range(min=0, max=1_000_000))
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "porchcall/report",
+        vol.Required("phone"): vol.In(["ios", "android", "other"]),
+        vol.Required("seconds"): NUMBER,
+        vol.Required("received_kb"): NUMBER,
+        vol.Required("visitor_mean"): NUMBER,
+        vol.Required("visitor_peak"): NUMBER,
+        vol.Required("turned_down"): NUMBER,
+        vol.Required("echo_ms"): NUMBER,
+        vol.Required("reconnects"): NUMBER,
+        vol.Required("playing"): bool,
+        vol.Required("damping"): bool,
+    }
+)
+@callback
+def ws_report(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Write how the visitor sounded on the phone to the log, as numbers only."""
+    hass.async_add_executor_job(
+        log,
+        "phone (%(phone)s): %(seconds)d s, visitor %(received_kb)d kB received, "
+        "level mean %(visitor_mean).1f %%, peak %(visitor_peak).1f %%, "
+        "turned down %(turned_down).0f %% of the time, echo %(echo_ms)d ms, "
+        "%(reconnects)d reconnects, playing %(playing)s, damping %(damping)s" % msg,
+    )
+    connection.send_result(msg["id"])
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:

@@ -1,8 +1,14 @@
 # Changelog
 
+## 0.1.2
+
+- Fixed: in a normal conversation the card could mistake the answer of the visitor for an echo and turn it down, so that you hardly heard the visitor
+- Howling is recognised separately and stopped
+- The log shows after each call how the visitor sounded on the phone
+- Removed the check whether the test sound was heard: the doorbell filters its own sound out of its microphone, so the result was wrong
+
 ## 0.1.1
 
-- Test sound listens along through the camera and tells whether the doorbell really played it
 - The log shows the mean level, refused packets and answered heartbeats
 
 ## 0.1.0

@@ -91,12 +91,12 @@ The card uses the STUN and TURN servers that Home Assistant offers. With a TURN 
 
 ## If something is wrong
 
-- **Start with Test sound.** If you hear it at the door, the doorbell and the address are fine. The button also listens along through the camera entity of the doorbell. Its attribute `heard_at_the_door` tells whether the tones were really heard, and the log shows the sound level.
+- **Start with Test sound.** If you hear it at the door, the doorbell and the address are fine.
 - **The card shows "Configuration error":** refresh the page, or close the app completely and open it again. The new card is only loaded when the page starts.
 - **Your voice is distorted at the door:** lower the volume of the integration (*Reconfigure*) or the speaker volume in the Aqara app.
 - **"Doorbell not reachable":** open Repairs, check the address, and restart Home Assistant.
 - **You do not hear the visitor:** the button shows the reason in brackets. Check that the doorbell is on wired power. Check that the camera has sound in Home Assistant.
-- **Log:** `custom_components/porchcall/porchcall.log` contains times and levels, never audio. *Download diagnostics* on the integration page includes the last lines, without the address of the doorbell.
+- **Log:** `custom_components/porchcall/porchcall.log` contains times and levels, never audio. After each call the phone adds a line that tells how much sound of the visitor it received and how loud that was. *Download diagnostics* on the integration page includes the last lines, without the address of the doorbell.
 
 ## Limitations
 

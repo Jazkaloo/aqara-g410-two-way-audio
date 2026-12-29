@@ -175,7 +175,7 @@ class PorchCallCard extends HTMLElement {
       };
     };
     const readOwn = makeMeter(micGain);   // what really goes to the doorbell
-    let readVisitor, visitorFloor = 0.005, ownFloor = 0.005, duckUntil = 0, ticks = 0, openUntil = 0;
+    let readVisitor, visitorFloor = 0.005, ownFloor = 0.005, duckUntil = 0, ticks = 0, openUntil = 0, howlUntil = 0;
     const log = [];                      // last 12 s: [time, own level, doorbell level]
     s.attachVisitor = (stream) => {
       try { readVisitor = makeMeter(ctx.createMediaStreamSource(stream)); }
@@ -198,8 +198,16 @@ class PorchCallCard extends HTMLElement {
         }
       }
       if (loudest > threshold && visitor > loudest * e.level * 2.5) openUntil = now + 300;   // louder than the echo
-      const echo = loudest > threshold && now > openUntil;
+      /* howling: both sides sound loud and steady for a second. Speech always has short gaps. */
+      const last = log.slice(-33);
+      const steady = (k) => { const x = last.map((l) => l[k]), low = Math.min(...x); return low > 0.04 && Math.max(...x) < low * 2; };
+      if (last.length === 33 && steady(1) && steady(2)) howlUntil = now + 1500;
+      const howl = now < howlUntil;
+      const echo = howl || (loudest > threshold && now > openUntil);
       if (s.audio) this._volume(s, echo ? 0.15 : 1);
+      if (s.stat) {
+        s.stat.n++; s.stat.sum += visitor; s.stat.peak = Math.max(s.stat.peak, visitor); if (echo) s.stat.down++;
+      }
       if (this._c?.show_level && ticks % 16 === 0 && this._state === 'on' && !s.notice) {
         const peak = Math.max(...log.slice(-16).map((x) => x[2]));
         this.shadowRoot.querySelector('.info').textContent = `${this._t('tapStop')} · ${Math.round(peak * 100)}%${echo ? ' ↓' : ''}`;
@@ -207,7 +215,7 @@ class PorchCallCard extends HTMLElement {
       if (visitor > Math.max(0.01, visitorFloor * 3) && !echo) duckUntil = now + 400;
       /* street noise: follows quickly down, slowly up, with an upper limit */
       visitorFloor = visitor < visitorFloor ? visitor * 0.2 + visitorFloor * 0.8 : Math.min(visitorFloor * 1.002 + 1e-6, 0.025);
-      const duck = now < duckUntil;
+      const duck = howl || now < duckUntil;
       if (duck !== s.ducked) {
         s.ducked = duck;
         micGain.gain.setTargetAtTime(duck ? 0.25 : 1, ctx.currentTime, duck ? 0.01 : 0.08);
@@ -216,7 +224,10 @@ class PorchCallCard extends HTMLElement {
     return out.stream.getAudioTracks()[0];
   }
 
-  /* Echo delay: at which shift does the sound of the doorbell look most like my own voice? */
+  /* Echo delay: at which shift does the sound of the doorbell look most like my own voice?
+   * Only the rhythm within words counts. The slow alternation of a normal conversation does not, otherwise
+   * the answer of the visitor looks like an echo of my question. An echo must also be found at the same
+   * delay for 2 seconds, and is forgotten when it is not found again for 12 seconds. */
   _findEcho(s, log, now) {
     const step = 40, n = 200, own = [], visitor = [];
     for (let k = 0, i = 0; k < n; k++) {
@@ -225,26 +236,37 @@ class PorchCallCard extends HTMLElement {
       own.push(log[0][0] <= t ? Math.sqrt(log[i][1]) : 0);
       visitor.push(log[0][0] <= t ? Math.sqrt(log[i][2]) : 0);
     }
-    if (own.filter((x) => x * x > 0.015).length < 20) return;   // not enough speech yet
-    let best = 0, bestDelay = 0;
-    for (let d = 3; d <= 75; d++) {
-      const m = n - d;
-      let sa = 0, sb = 0, saa = 0, sbb = 0, sab = 0;
-      for (let k = 0; k < m; k++) {
-        const a = own[k], b = visitor[k + d];
-        sa += a; sb += b; saa += a * a; sbb += b * b; sab += a * b;
+    const talking = own.map((x) => x * x > 0.03);
+    if (talking.filter(Boolean).length < 25) return;   // not enough speech yet
+    const rhythm = (x) => x.map((v, k) => {
+      const part = x.slice(Math.max(0, k - 7), k + 8);
+      return v - part.reduce((a, b) => a + b, 0) / part.length;
+    });
+    const a = rhythm(own), b = rhythm(visitor), match = [];
+    for (let d = 3; d <= 40; d++) {   // up to 1.6 s
+      let ab = 0, aa = 0, bb = 0, count = 0;
+      for (let k = 0; k < n - d; k++) {
+        if (talking[k]) { count++; ab += a[k] * b[k + d]; aa += a[k] * a[k]; bb += b[k + d] * b[k + d]; }
       }
-      const c = (m * sab - sa * sb) / Math.sqrt((m * saa - sa * sa) * (m * sbb - sb * sb) || 1);
-      if (c > best) { best = c; bestDelay = d * step; }
+      match.push(count < 25 ? 0 : ab / Math.sqrt(aa * bb || 1));
     }
-    if (best < 0.6) return;
+    const best = Math.max(...match), at = match.indexOf(best), d = at + 3;
+    const second = Math.max(...match.filter((_, k) => Math.abs(k - at) > 4));
+    if (best < 0.6 || best - second < 0.2) {
+      if (this._echo && now - s.echoSeen > 12000) this._echo = null;
+      return;
+    }
+    if (!s.candidate || Math.abs(s.candidate.d - d) > 2 || now - s.candidate.last > 3000) s.candidate = { d, first: now };
+    s.candidate.last = now;
+    if (now - s.candidate.first < 2000) return;
     /* how loud does my voice come back? The median ratio over the moments I was talking */
-    const d = bestDelay / step, v = [];
-    for (let k = 0; k < n - d; k++) if (own[k] ** 2 > 0.03) v.push((visitor[k + d] / own[k]) ** 2);
+    const v = [];
+    for (let k = 0; k < n - d; k++) if (talking[k]) v.push((visitor[k + d] / own[k]) ** 2);
     if (v.length < 10) return;
-    v.sort((a, b) => a - b);
-    this._echo = { delay: bestDelay, level: Math.min(v[v.length >> 1], 3) };
-    s.echo = bestDelay;
+    v.sort((x, y) => x - y);
+    this._echo = { delay: d * step, level: Math.min(v[v.length >> 1], 1.5) };
+    s.echoSeen = now;
+    s.echo = d * step;
   }
 
   /* iPhones ignore the volume set by a web page, so there the sound is muted during the echo. */
@@ -263,7 +285,8 @@ class PorchCallCard extends HTMLElement {
       this._fail(this._t('noMic'));
       return;
     }
-    const s = (this._session = { pending: [] });
+    const s = (this._session = { pending: [], begin: performance.now(), stat: { n: 0, sum: 0, peak: 0, down: 0 } });
+    this._echo = null;   // every call has its own delay
     const active = () => this._session === s;
     this._show('busy');
     const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -395,6 +418,7 @@ class PorchCallCard extends HTMLElement {
         try { (await pc.getStats()).forEach((x) => { if (x.type === 'inbound-rtp') total += x.bytesReceived || 0; }); } catch (e) { return; }
         if (!active()) return;
         if (total > bytes) {
+          s.received = (s.received || 0) + total - bytes;
           bytes = total; lastData = performance.now();
           if (s.notice) { tell(''); }
           if (total > 40000) s.attempts = 0;
@@ -423,10 +447,30 @@ class PorchCallCard extends HTMLElement {
     this._resetTimer = setTimeout(() => !this._session && this._show('off'), 8000);
   }
 
+  /* Numbers only, for the log of the integration: did the sound of the visitor arrive, and was it audible? */
+  _report(s) {
+    const { n, sum, peak, down } = s.stat, a = s.audio, agent = navigator.userAgent;
+    const percent = (x) => Math.round(x * 1000) / 10;
+    this._hass?.callWS({
+      type: 'porchcall/report',
+      phone: /iPhone|iPad/.test(agent) ? 'ios' : /Android/.test(agent) ? 'android' : 'other',
+      seconds: Math.round((performance.now() - s.begin) / 1000),
+      received_kb: Math.round((s.received || 0) / 1024),
+      visitor_mean: percent(n ? sum / n : 0),
+      visitor_peak: percent(peak),
+      turned_down: percent(n ? down / n : 0),
+      echo_ms: s.echo || 0,
+      reconnects: s.attempts || 0,
+      playing: !!a && !a.paused && !!a.srcObject,
+      damping: !!s.damperTimer,
+    }).catch(() => {});
+  }
+
   _stop() {
     const s = this._session;
     if (!s) return;
     this._session = null;
+    try { this._report(s); } catch (e) { /* hanging up always goes on */ }
     clearTimeout(s.timeout); clearTimeout(s.dropTimer); clearInterval(s.damperTimer);
     s.media?.getTracks().forEach((t) => t.stop());
     clearTimeout(s.retryTimer);

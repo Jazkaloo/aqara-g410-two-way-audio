@@ -5,7 +5,6 @@ from __future__ import annotations
 import asyncio
 import math
 import sys
-from typing import Any
 
 from homeassistant.components.button import ButtonEntity
 from homeassistant.config_entries import ConfigEntry
@@ -18,8 +17,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from .config_flow import async_check
 from .const import CONF_GAIN, DOMAIN
 from .go2rtc_config import SCRIPT
-from .listen import Listener, analyse, async_find_source
-from .talk import LEVEL, log
+from .talk import LEVEL
 
 CHUNK = 160  # 20 ms at 8 kHz
 
@@ -50,11 +48,7 @@ async def async_setup_entry(
 
 
 class TestSoundButton(ButtonEntity):
-    """Play a chime through the speaker, without go2rtc or a phone.
-
-    If the doorbell has a camera entity, the button listens along and tells
-    whether the chime was really heard at the door.
-    """
+    """Play a chime through the speaker, without go2rtc or a phone."""
 
     _attr_has_entity_name = True
     _attr_translation_key = "test_sound"
@@ -66,7 +60,6 @@ class TestSoundButton(ButtonEntity):
         self._host = entry.data[CONF_HOST]
         self._gain = entry.data[CONF_GAIN]
         self._lock = asyncio.Lock()
-        self._attr_extra_state_attributes: dict[str, Any] = {"heard_at_the_door": None}
         self._attr_unique_id = f"{entry.entry_id}_test_sound"
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry.entry_id)},
@@ -85,54 +78,27 @@ class TestSoundButton(ButtonEntity):
                     translation_domain=DOMAIN, translation_key="cannot_connect"
                 )
             sound = await self.hass.async_add_executor_job(_chime)
-            source = await async_find_source(self.hass, self._host)
-            listener = Listener(source) if source else None
-            listening = False
-            begin = 0
+            process = await asyncio.create_subprocess_exec(
+                sys.executable,
+                str(SCRIPT),
+                self._host,
+                f"{self._gain:g}",
+                stdin=asyncio.subprocess.PIPE,
+            )
             try:
-                if listener:
-                    listening = await listener.start()
-                    begin = listener.position
-                await self._play(sound)
-                if listening:
-                    await asyncio.sleep(4)  # the camera runs behind
+                # the script drops audio that comes in faster than real time
+                start = self.hass.loop.time()
+                for pos in range(0, len(sound), CHUNK):
+                    process.stdin.write(sound[pos : pos + CHUNK])
+                    wait = start + pos / 8000 - self.hass.loop.time()
+                    await asyncio.sleep(max(0, wait))
+                process.stdin.close()
+                async with asyncio.timeout(10):
+                    await process.wait()
+            except (OSError, TimeoutError) as err:
+                raise HomeAssistantError(
+                    translation_domain=DOMAIN, translation_key="cannot_connect"
+                ) from err
             finally:
-                samples = await listener.stop() if listener else None
-            heard: bool | None = None
-            if not listening:
-                text = "could not listen along: " + (
-                    "no sound from the camera" if source else "no camera entity for this doorbell"
-                )
-            else:
-                heard, text = await self.hass.async_add_executor_job(analyse, samples, begin)
-                text = ("HEARD at the door" if heard else "NOT heard at the door") + ", " + text
-            await self.hass.async_add_executor_job(log, "test sound: " + text)
-            self._attr_extra_state_attributes = {"heard_at_the_door": heard}
-            self.async_write_ha_state()
-
-    async def _play(self, sound: bytes) -> None:
-        """Send the chime to the doorbell in real time."""
-        process = await asyncio.create_subprocess_exec(
-            sys.executable,
-            str(SCRIPT),
-            self._host,
-            f"{self._gain:g}",
-            stdin=asyncio.subprocess.PIPE,
-        )
-        try:
-            # the script drops audio that comes in faster than real time
-            start = self.hass.loop.time()
-            for pos in range(0, len(sound), CHUNK):
-                process.stdin.write(sound[pos : pos + CHUNK])
-                wait = start + pos / 8000 - self.hass.loop.time()
-                await asyncio.sleep(max(0, wait))
-            process.stdin.close()
-            async with asyncio.timeout(10):
-                await process.wait()
-        except (OSError, TimeoutError) as err:
-            raise HomeAssistantError(
-                translation_domain=DOMAIN, translation_key="cannot_connect"
-            ) from err
-        finally:
-            if process.returncode is None:
-                process.terminate()
+                if process.returncode is None:
+                    process.terminate()
