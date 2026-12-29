@@ -326,6 +326,8 @@ class PorchCallCard extends HTMLElement {
     }
     const s = (this._session = { pending: [], begin: performance.now(), stat: { n: 0, sum: 0, peak: 0, down: 0 } });
     this._echo = null;   // every call has its own delay
+    /* the assistant has to be quiet right away */
+    this._hass?.callWS({ type: 'porchcall/call', stream: this._c.stream })?.catch?.(() => {});
     const active = () => this._session === s;
     this._show('busy');
     const Ctx = window.AudioContext || window.webkitAudioContext;

@@ -9,8 +9,8 @@ to the local voice channel of the doorbell:
   audio    UDP 54323: RTP, payload type 97, one ADTS frame per packet
 
 Usage: talk.py <private IPv4 address of the doorbell> [gain, default 4.0] [announce]
-       announce: used for spoken sentences. Ends with status 3 if a call is going on or
-       if nothing could be played, so that an announcement never talks through a call.
+       announce: used for spoken sentences. A call always goes first: an announcement does
+       not start during a call (status 3) and is stopped when a call starts (status 4).
 Log:   porchcall.log next to this script (times and levels only, never audio)
 
 MIT License, see LICENSE. Based on klingel_sprechen.py, Copyright (c) 2026 Manama2011
@@ -168,6 +168,25 @@ class Finished(Exception):
     pass
 
 
+def stop_announcement(lock):
+    """A call starts: stop the announcement that holds the lock, and wait for the doorbell."""
+    told, until = False, time.monotonic() + 1.5
+    while time.monotonic() < until:
+        if not told:
+            try:
+                lock.seek(0)
+                os.kill(int(lock.read()), signal.SIGTERM)
+                told = True
+                log("announcement stopped, a call starts")
+            except (OSError, ValueError):
+                pass   # it has only just started, try again
+        try:
+            fcntl.flock(lock, fcntl.LOCK_SH | fcntl.LOCK_NB)
+            return
+        except OSError:
+            time.sleep(0.02)
+
+
 def main():
     if len(sys.argv) < 2:
         sys.exit(__doc__)
@@ -182,16 +201,22 @@ def main():
     announce = len(sys.argv) > 3 and sys.argv[3] == "announce"
     lock = None   # keeps the file open, and with that the lock, until this script ends
     try:
-        lock = open(os.path.join(os.path.dirname(LOG), "talk-%s.lock" % ip), "w")
+        lock = open(os.path.join(os.path.dirname(LOG), "talk-%s.lock" % ip), "a+")
         fcntl.flock(lock, (fcntl.LOCK_EX if announce else fcntl.LOCK_SH) | fcntl.LOCK_NB)
+        if announce:
+            lock.truncate(0)
+            lock.write(str(os.getpid()))
+            lock.flush()
     except OSError:
         if announce and lock:
             log("announcement skipped, someone is talking")
             sys.exit(3)
+        if lock:
+            stop_announcement(lock)
 
     def stop(*_):
         signal.signal(signal.SIGTERM, signal.SIG_IGN)
-        raise Finished("stopped by go2rtc")
+        raise Finished("stopped by a call" if announce else "stopped by go2rtc")
 
     signal.signal(signal.SIGTERM, stop)
 
@@ -231,6 +256,7 @@ def main():
     reader = threading.Thread(target=forward, daemon=True)
     reader.start()
     started, next_try, reason = time.monotonic(), 0.0, "microphone off"
+    interrupted = False
     clock, catching_up, dropped = 0.0, False, 0
 
     def close_session():
@@ -291,22 +317,29 @@ def main():
             ff.stdin.write(data)
     except Finished as e:
         reason = str(e)
+        interrupted = announce
     except OSError as e:
         reason = "error: %s" % e
     finally:
         signal.signal(signal.SIGTERM, signal.SIG_IGN)
-        try:
-            ff.stdin.close()   # still send the last words
-            ff.wait(timeout=1)
-        except (OSError, subprocess.TimeoutExpired):
+        if interrupted:
+            close_session()   # silent right away
             ff.kill()
-        reader.join(timeout=1)
-        time.sleep(0.2)
-        close_session()
+        else:
+            try:
+                ff.stdin.close()   # still send the last words
+                ff.wait(timeout=1)
+            except (OSError, subprocess.TimeoutExpired):
+                ff.kill()
+            reader.join(timeout=1)
+            time.sleep(0.2)
+            close_session()
         log("done (%s): %.1f s audio, %.1f s dropped to catch up, %d frames, peak %d %%, mean %.1f %%, "
             "%d refused, %d heartbeats answered"
             % (reason, st["bytes"] / 8000.0, dropped / 8000.0, st["frames"], st["peak"] * 100 // 32256,
                st["sum"] * 100 / max(st["bytes"], 1) / 32256, st["refused"], st["heartbeats"]))
+    if interrupted:
+        sys.exit(4)
     if announce and not st["frames"]:
         sys.exit(3)
 

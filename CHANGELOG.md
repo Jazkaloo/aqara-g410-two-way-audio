@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.3
+
+- A call always goes first: the assistant stops talking, or thinking, as soon as somebody taps the talk button
+
 ## 0.2.2
 
 - Fixed: right after a restart of Home Assistant the card could show "Configuration error" until you refreshed the page. The card is now registered as a dashboard resource and served from the `www` folder, so it is available from the first moment

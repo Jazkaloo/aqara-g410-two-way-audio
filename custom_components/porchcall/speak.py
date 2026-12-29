@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+from collections.abc import Coroutine
 import logging
 import re
 import sys
@@ -10,7 +11,7 @@ from typing import TYPE_CHECKING
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_HOST
-from homeassistant.core import Context, HomeAssistant
+from homeassistant.core import Context, HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 
 from .config_flow import async_check
@@ -32,6 +33,7 @@ _LOGGER = logging.getLogger(__name__)
 
 CHUNK = 160  # 20 ms at 8 kHz
 MAX_TEXT = 500
+STOPPED = 4  # status of the talk script when a call stopped the announcement
 MAX_AUDIO = 60 * 8000
 ASSISTANT_TIMEOUT = 20
 LOCKS = f"{DOMAIN}_locks"
@@ -57,8 +59,11 @@ def _error(key: str) -> HomeAssistantError:
 
 async def async_play(
     hass: HomeAssistant, entry: ConfigEntry, sound: bytes, gain: float
-) -> None:
-    """Play A-law sound (8 kHz, mono) at the door, unless someone is talking there."""
+) -> bool:
+    """Play A-law sound (8 kHz, mono) at the door, unless someone is talking there.
+
+    Returns False if a call started and stopped it.
+    """
     host = entry.data[CONF_HOST]
     lock = hass.data.setdefault(LOCKS, {}).setdefault(entry.entry_id, asyncio.Lock())
     if lock.locked():
@@ -90,8 +95,33 @@ async def async_play(
         finally:
             if process.returncode is None:
                 process.terminate()
+        if process.returncode == STOPPED:
+            return False
         if process.returncode:
             raise _error("not_spoken")
+        return True
+
+
+@callback
+def async_stop(entry: ConfigEntry) -> None:
+    """Somebody takes the call: stop speaking, and stop thinking about what to say."""
+    for task in tuple(entry.runtime_data.speaking):
+        task.cancel()
+
+
+async def _until_call(
+    hass: HomeAssistant, entry: ConfigEntry, work: Coroutine[None, None, str | None]
+) -> str | None:
+    """Do the work, but give up without an error as soon as somebody takes the call."""
+    speaking = entry.runtime_data.speaking
+    task = hass.async_create_task(work, "porchcall speak")
+    speaking.add(task)
+    try:
+        await asyncio.wait({task})
+    finally:
+        speaking.discard(task)
+        task.cancel()  # does nothing if it is done
+    return None if task.cancelled() else task.result()
 
 
 def get_pipeline(hass: HomeAssistant, entry: ConfigEntry) -> Pipeline:
@@ -144,17 +174,21 @@ async def _async_speech(hass: HomeAssistant, entry: ConfigEntry, text: str) -> b
     return sound[:MAX_AUDIO]
 
 
-async def async_say(hass: HomeAssistant, entry: ConfigEntry, text: str) -> str:
-    """Speak a text at the door."""
+async def async_say(hass: HomeAssistant, entry: ConfigEntry, text: str) -> str | None:
+    """Speak a text at the door. Returns None if a call stopped it."""
+    return await _until_call(hass, entry, _async_say(hass, entry, text))
+
+
+async def _async_say(hass: HomeAssistant, entry: ConfigEntry, text: str) -> str | None:
     text = text.strip()[:MAX_TEXT]
     if reveals_absence(text):
         raise _error("not_home")
     sound = await _async_speech(hass, entry, text)
     # speech from Home Assistant is much louder than a phone microphone
-    await async_play(
+    spoken = await async_play(
         hass, entry, sound, max(0.1, entry.data[CONF_GAIN] / DEFAULT_GAIN)
     )
-    return text
+    return text if spoken else None
 
 
 async def async_ask_assistant(
@@ -163,10 +197,22 @@ async def async_ask_assistant(
     instructions: str | None,
     context: Context | None,
 ) -> str | None:
-    """Let the assistant make up a text and speak it. Returns None if it is turned off.
+    """Let the assistant make up a text and speak it.
 
-    If it fails, is too slow or says that nobody is home, the first fixed sentence is used.
+    Returns None if it is turned off or if a call stopped it. If it fails, is too slow or
+    says that nobody is home, the first fixed sentence is used.
     """
+    return await _until_call(
+        hass, entry, _async_ask_assistant(hass, entry, instructions, context)
+    )
+
+
+async def _async_ask_assistant(
+    hass: HomeAssistant,
+    entry: ConfigEntry,
+    instructions: str | None,
+    context: Context | None,
+) -> str | None:
     if not entry.runtime_data.assistant_on:
         return None
     try:
@@ -178,7 +224,7 @@ async def async_ask_assistant(
         text = phrases[0]
     if not entry.runtime_data.assistant_on:  # turned off while it was thinking
         return None
-    return await async_say(hass, entry, text)
+    return await _async_say(hass, entry, text)
 
 
 async def _async_think(

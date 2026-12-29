@@ -113,7 +113,7 @@ Good to know:
 
 - The visitor hears the assistant, but the assistant does not hear the visitor. It cannot be talked into opening a door. Never pass on words of a visitor in the instructions.
 - If the AI fails, takes longer than 20 seconds or its text is blocked, the first fixed sentence is spoken.
-- The assistant does not speak while somebody is talking through the doorbell.
+- A call always goes first. The assistant stops as soon as somebody taps the talk button, and does not speak during a call.
 - The assistant can know things about your home. PorchCall tells it to keep those to itself, but choose an assistant without access to private data if you want to be sure.
 - An AI in the cloud can cost money for each greeting.
 

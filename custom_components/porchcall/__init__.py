@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+import asyncio
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
@@ -21,6 +22,7 @@ from . import go2rtc_config
 from .actions import async_setup_actions
 from .card import CARD_FILE, async_register, async_unregister
 from .const import CARD_URL, CONF_GAIN, CONF_STREAM, DOMAIN, ISSUES, README
+from .speak import async_stop
 from .talk import log
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
@@ -34,6 +36,7 @@ class DoorbellState:
     store: Store[dict[str, bool]]
     # None until known: nothing was stored yet and the switch has not been restored
     assistant_on: bool | None = None
+    speaking: set[asyncio.Task] = field(default_factory=set)
 
 
 def _store(hass: HomeAssistant, entry: ConfigEntry) -> Store[dict[str, bool]]:
@@ -46,6 +49,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         [StaticPathConfig(CARD_URL, str(CARD_FILE), False)]
     )
     websocket_api.async_register_command(hass, ws_report)
+    websocket_api.async_register_command(hass, ws_call)
     async_setup_actions(hass)
     return True
 
@@ -85,11 +89,28 @@ def ws_report(
     connection.send_result(msg["id"])
 
 
+@websocket_api.websocket_command(
+    {vol.Required("type"): "porchcall/call", vol.Required("stream"): str}
+)
+@callback
+def ws_call(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Somebody tapped the talk button: the assistant has to be quiet right away."""
+    for entry in hass.config_entries.async_loaded_entries(DOMAIN):
+        if entry.data[CONF_STREAM] == msg["stream"]:
+            async_stop(entry)
+    connection.send_result(msg["id"])
+
+
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Prepare go2rtc and report what the user still has to do."""
     store = _store(hass, entry)
     stored = await store.async_load() or {}
     entry.runtime_data = DoorbellState(store, stored.get("assistant_on"))
+    entry.async_on_unload(lambda: async_stop(entry))
     await async_register(hass)
     await _async_update_go2rtc(hass)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
