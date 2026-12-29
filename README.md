@@ -57,7 +57,7 @@ The Aqara G400 is said to use the same voice protocol, but we have not tested it
 4. Go to *Settings > Devices & services > Add integration*, choose **PorchCall** and enter the IP address of the doorbell. Do you have more than one doorbell? Add the integration again for each of them.
 5. Press **Test sound** on the device page. You should hear two tones at the door.
 6. Add *WebRTC Camera* under *Devices & services* if you have not done that yet, and restart Home Assistant once more.
-7. Add the card **PorchCall button** to your dashboard and choose the camera from step 1.
+7. Refresh the page, or close the Home Assistant app completely and open it again, so that it loads the new card. Then add the card **PorchCall button** to your dashboard and choose the camera from step 1.
 
 If anything is missing, you will see it under *Settings > System > Repairs*.
 
@@ -92,6 +92,7 @@ The card uses the STUN and TURN servers that Home Assistant offers. With a TURN 
 ## If something is wrong
 
 - **Start with Test sound.** If you hear it at the door, the doorbell and the address are fine.
+- **The card shows "Configuration error":** refresh the page, or close the app completely and open it again. The new card is only loaded when the page starts.
 - **Your voice is distorted at the door:** lower the volume of the integration (*Reconfigure*) or the speaker volume in the Aqara app.
 - **"Doorbell not reachable":** open Repairs, check the address, and restart Home Assistant.
 - **You do not hear the visitor:** the button shows the reason in brackets. Check that the doorbell is on wired power. Check that the camera has sound in Home Assistant.
