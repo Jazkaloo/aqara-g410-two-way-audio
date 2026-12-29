@@ -124,7 +124,7 @@ The card uses the STUN and TURN servers that Home Assistant offers. With a TURN 
 ## If something is wrong
 
 - **Start with Test sound.** If you hear it at the door, the doorbell and the address are fine.
-- **The card shows "Configuration error":** refresh the page, or close the app completely and open it again. The new card is only loaded when the page starts.
+- **The card shows "Configuration error" right after installing:** refresh the page once, or close the app completely and open it again. If you manage dashboard resources in YAML, the same can happen after a restart; add `/local/porchcall/porchcall-card.js` as a module there to prevent it.
 - **Your voice is distorted at the door:** lower the volume of the integration (*Reconfigure*) or the speaker volume in the Aqara app.
 - **"Doorbell not reachable":** open Repairs, check the address, and restart Home Assistant.
 - **You do not hear the visitor:** the button shows the reason in brackets. Check that the doorbell is on wired power. Check that the camera has sound in Home Assistant.

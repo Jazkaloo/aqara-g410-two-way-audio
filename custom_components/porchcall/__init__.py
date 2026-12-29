@@ -9,7 +9,6 @@ from typing import Any
 import voluptuous as vol
 
 from homeassistant.components import websocket_api
-from homeassistant.components.frontend import add_extra_js_url
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_HOST, CONF_URL, Platform
@@ -17,10 +16,10 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import config_validation as cv, issue_registry as ir
 from homeassistant.helpers.storage import Store
 from homeassistant.helpers.typing import ConfigType
-from homeassistant.loader import async_get_integration
 
 from . import go2rtc_config
 from .actions import async_setup_actions
+from .card import CARD_FILE, async_register, async_unregister
 from .const import CARD_URL, CONF_GAIN, CONF_STREAM, DOMAIN, ISSUES, README
 from .talk import log
 
@@ -42,13 +41,10 @@ def _store(hass: HomeAssistant, entry: ConfigEntry) -> Store[dict[str, bool]]:
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
-    """Serve the dashboard card and load it in the frontend."""
-    card = Path(__file__).parent / "frontend" / "porchcall-card.js"
+    """Serve the dashboard card and register the commands and actions."""
     await hass.http.async_register_static_paths(
-        [StaticPathConfig(CARD_URL, str(card), False)]
+        [StaticPathConfig(CARD_URL, str(CARD_FILE), False)]
     )
-    integration = await async_get_integration(hass, DOMAIN)
-    add_extra_js_url(hass, f"{CARD_URL}?v={integration.version}")
     websocket_api.async_register_command(hass, ws_report)
     async_setup_actions(hass)
     return True
@@ -94,6 +90,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     store = _store(hass, entry)
     stored = await store.async_load() or {}
     entry.runtime_data = DoorbellState(store, stored.get("assistant_on"))
+    await async_register(hass)
     await _async_update_go2rtc(hass)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
@@ -110,6 +107,7 @@ async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
     if hass.config_entries.async_entries(DOMAIN):
         await _async_update_go2rtc(hass)
         return
+    await async_unregister(hass)
     await hass.async_add_executor_job(go2rtc_config.remove, _config_file(hass))
     for key in ISSUES:
         ir.async_delete_issue(hass, DOMAIN, key)

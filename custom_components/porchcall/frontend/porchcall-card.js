@@ -519,6 +519,9 @@ class PorchCallCard extends HTMLElement {
     this._show('off');
   }
 }
-if (!customElements.get('porchcall-card')) customElements.define('porchcall-card', PorchCallCard);
-window.customCards = window.customCards || [];
-window.customCards.push({ type: 'porchcall-card', name: 'PorchCall button', description: 'Talk with the visitor at your Aqara G410 doorbell' });
+/* an older page of the app can still load the card in the old way too */
+if (!customElements.get('porchcall-card')) {
+  customElements.define('porchcall-card', PorchCallCard);
+  window.customCards = window.customCards || [];
+  window.customCards.push({ type: 'porchcall-card', name: 'PorchCall button', description: 'Talk with the visitor at your Aqara G410 doorbell' });
+}

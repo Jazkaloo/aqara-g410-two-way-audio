@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.2
+
+- Fixed: right after a restart of Home Assistant the card could show "Configuration error" until you refreshed the page. The card is now registered as a dashboard resource and served from the `www` folder, so it is available from the first moment
+
 ## 0.2.1
 
 - The on/off state of the assistant is stored right away. It now also survives a power cut, and is known before the first automation runs after a restart
