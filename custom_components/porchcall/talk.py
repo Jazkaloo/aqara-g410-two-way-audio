@@ -83,11 +83,14 @@ class Session:
         self.lock = threading.Lock()
         self.done = threading.Event()
         self.udp = None
+        self.refused = 0
+        self.heartbeats = 0
         self.tcp = socket.create_connection((ip, CONTROL_PORT), timeout=2)
         try:
             self.tcp.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
             self._request(START)
             self.udp = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+            self.udp.connect((ip, AUDIO_PORT))   # connected, so that a refusal is reported
         except OSError:
             self.tcp.close()
             raise
@@ -125,6 +128,7 @@ class Session:
         while not self.done.wait(5):
             try:
                 self._request(HEARTBEAT)
+                self.heartbeats += 1
                 errors = 0
             except socket.timeout:
                 errors += 1
@@ -138,9 +142,9 @@ class Session:
         header = struct.pack(">BBHII", 0x80, 97, self.seq & 0xFFFF, (self.seq * 1024) & 0xFFFFFFFF, self.ssrc)
         self.seq += 1
         try:
-            self.udp.sendto(header + frame, (self.ip, AUDIO_PORT))
+            self.udp.send(header + frame)
         except OSError:
-            pass
+            self.refused += 1
 
     def close(self):
         self.done.set()
@@ -188,7 +192,7 @@ def main():
          "-flush_packets", "1", "-f", "adts", "pipe:1"],
         stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, bufsize=0,
         start_new_session=True)  # so the stop signal of go2rtc only reaches this script
-    st = {"session": None, "frames": 0, "bytes": 0, "peak": 0}
+    st = {"session": None, "frames": 0, "bytes": 0, "peak": 0, "sum": 0, "refused": 0, "heartbeats": 0}
     warm = threading.Event()
 
     def forward():
@@ -221,6 +225,8 @@ def main():
         session, st["session"] = st["session"], None
         if session:
             session.close()
+            st["refused"] += session.refused
+            st["heartbeats"] += session.heartbeats
 
     try:
         # warm up ffmpeg with silence, otherwise its start-up time stays as delay for the whole call
@@ -267,7 +273,9 @@ def main():
                 continue
             clock += len(data) / 8000.0
             st["bytes"] += len(data)
-            st["peak"] = max(st["peak"], max(LEVEL[b] for b in data))
+            levels = [LEVEL[b] for b in data]
+            st["peak"] = max(st["peak"], max(levels))
+            st["sum"] += sum(levels)
             ff.stdin.write(data)
     except Finished as e:
         reason = str(e)
@@ -283,8 +291,10 @@ def main():
         reader.join(timeout=1)
         time.sleep(0.2)
         close_session()
-        log("done (%s): %.1f s audio, %.1f s dropped to catch up, %d frames, peak %d %%"
-            % (reason, st["bytes"] / 8000.0, dropped / 8000.0, st["frames"], st["peak"] * 100 // 32256))
+        log("done (%s): %.1f s audio, %.1f s dropped to catch up, %d frames, peak %d %%, mean %.1f %%, "
+            "%d refused, %d heartbeats answered"
+            % (reason, st["bytes"] / 8000.0, dropped / 8000.0, st["frames"], st["peak"] * 100 // 32256,
+               st["sum"] * 100 / max(st["bytes"], 1) / 32256, st["refused"], st["heartbeats"]))
 
 
 if __name__ == "__main__":

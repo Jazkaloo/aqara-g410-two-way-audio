@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1
+
+- Test sound listens along through the camera and tells whether the doorbell really played it
+- The log shows the mean level, refused packets and answered heartbeats
+
 ## 0.1.0
 
 First version, developed by Jazkaloo and Claude.
