@@ -49,7 +49,7 @@ class AssistantSwitch(SwitchEntity, RestoreEntity):
     @property
     def is_on(self) -> bool:
         """Return whether the assistant may speak."""
-        return self._entry.runtime_data.assistant_on
+        return bool(self._entry.runtime_data.assistant_on)
 
     @property
     def icon(self) -> str:
@@ -66,20 +66,24 @@ class AssistantSwitch(SwitchEntity, RestoreEntity):
         return {"porchcall_stream": self._entry.data[CONF_STREAM], "assistant": name}
 
     async def async_added_to_hass(self) -> None:
-        """Restore the last state."""
+        """Take the stored state, or the one of version 0.2.0 that did not store it."""
         await super().async_added_to_hass()
-        last = await self.async_get_last_state()
-        self._set(last is None or last.state != STATE_OFF)
+        if self._entry.runtime_data.assistant_on is None:
+            last = await self.async_get_last_state()
+            await self._async_set(last is None or last.state != STATE_OFF)
 
     async def async_turn_on(self, **kwargs: Any) -> None:
         """Let the assistant speak."""
-        self._set(True)
+        await self._async_set(True)
 
     async def async_turn_off(self, **kwargs: Any) -> None:
         """Keep the assistant quiet."""
-        self._set(False)
+        await self._async_set(False)
 
-    def _set(self, on: bool) -> None:
-        self._entry.runtime_data.assistant_on = on
+    async def _async_set(self, on: bool) -> None:
+        """Store it right away, so that it also survives a power cut."""
+        state = self._entry.runtime_data
+        state.assistant_on = on
         self.async_write_ha_state()
         async_dispatcher_send(self.hass, SIGNAL_ASSISTANT.format(self._entry.entry_id))
+        await state.store.async_save({"assistant_on": on})

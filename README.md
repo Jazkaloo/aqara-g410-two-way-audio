@@ -102,7 +102,7 @@ After that you have:
 
 | | |
 |---|---|
-| Switch *Assistant at the door* | also on the card. When it is off, the AI says nothing at the door. Fixed sentences keep working |
+| Switch *Assistant at the door* | also on the card. When it is off, the AI says nothing at the door. Fixed sentences keep working. The state is kept after a restart or a power cut |
 | Button *Let the assistant speak* | the AI makes up a text and speaks it right away |
 | Action `porchcall.ask_assistant` | the same for automations, with `instructions` if you want another task |
 | Action `porchcall.say` | speaks the `message` you give |

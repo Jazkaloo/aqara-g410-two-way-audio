@@ -15,6 +15,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_HOST, CONF_URL, Platform
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import config_validation as cv, issue_registry as ir
+from homeassistant.helpers.storage import Store
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.loader import async_get_integration
 
@@ -31,7 +32,13 @@ PLATFORMS = [Platform.BUTTON, Platform.SWITCH]
 class DoorbellState:
     """What the entities of a doorbell share."""
 
-    assistant_on: bool = True
+    store: Store[dict[str, bool]]
+    # None until known: nothing was stored yet and the switch has not been restored
+    assistant_on: bool | None = None
+
+
+def _store(hass: HomeAssistant, entry: ConfigEntry) -> Store[dict[str, bool]]:
+    return Store(hass, 1, f"{DOMAIN}.{entry.entry_id}")
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
@@ -84,7 +91,9 @@ def ws_report(
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Prepare go2rtc and report what the user still has to do."""
-    entry.runtime_data = DoorbellState()
+    store = _store(hass, entry)
+    stored = await store.async_load() or {}
+    entry.runtime_data = DoorbellState(store, stored.get("assistant_on"))
     await _async_update_go2rtc(hass)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
@@ -96,7 +105,8 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
-    """Clean up the go2rtc configuration this integration made."""
+    """Clean up what this integration stored and the go2rtc configuration it made."""
+    await _store(hass, entry).async_remove()
     if hass.config_entries.async_entries(DOMAIN):
         await _async_update_go2rtc(hass)
         return

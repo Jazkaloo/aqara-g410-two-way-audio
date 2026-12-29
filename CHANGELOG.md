@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+- The on/off state of the assistant is stored right away. It now also survives a power cut, and is known before the first automation runs after a restart
+
 ## 0.2.0
 
 - New: an assistant of Home Assistant speaks at the door, with fixed sentences or with a text the AI makes up

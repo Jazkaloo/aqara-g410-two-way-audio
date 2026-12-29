@@ -124,7 +124,7 @@ class AssistantButton(PorchCallButton):
     @property
     def available(self) -> bool:
         """Return whether the assistant is turned on."""
-        return self._entry.runtime_data.assistant_on
+        return bool(self._entry.runtime_data.assistant_on)
 
     async def async_added_to_hass(self) -> None:
         """Follow the switch."""
