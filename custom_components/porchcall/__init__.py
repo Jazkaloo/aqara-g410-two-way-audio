@@ -27,6 +27,7 @@ from .talk import log
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 PLATFORMS = [Platform.BUTTON, Platform.CAMERA, Platform.SWITCH]
+GO2RTC_LOCK = f"{DOMAIN}_go2rtc_lock"
 
 
 @dataclass
@@ -42,10 +43,17 @@ def _store(hass: HomeAssistant, entry: ConfigEntry) -> Store[dict[str, bool]]:
     return Store(hass, 1, f"{DOMAIN}.{entry.entry_id}")
 
 
+def _go2rtc_store(hass: HomeAssistant) -> Store[dict[str, str]]:
+    """Remember the hash of the go2rtc.yaml that this integration wrote."""
+    return Store(hass, 1, f"{DOMAIN}.go2rtc")
+
+
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Serve the dashboard card and register the commands and actions."""
+    # The address contains the version, so a browser may keep the card. That also helps a dashboard
+    # that is opened right after a restart, before this integration has started.
     await hass.http.async_register_static_paths(
-        [StaticPathConfig(CARD_URL, str(CARD_FILE), False)]
+        [StaticPathConfig(CARD_URL, str(CARD_FILE), True)]
     )
     websocket_api.async_register_command(hass, ws_report)
     websocket_api.async_register_command(hass, ws_call)
@@ -135,7 +143,13 @@ async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
         await _async_update_go2rtc(hass)
         return
     await async_unregister(hass)
-    await hass.async_add_executor_job(go2rtc_config.remove, _config_file(hass))
+    async with hass.data.setdefault(GO2RTC_LOCK, asyncio.Lock()):
+        store = _go2rtc_store(hass)
+        written = (await store.async_load() or {}).get("hash")
+        await hass.async_add_executor_job(
+            go2rtc_config.remove, _config_file(hass), written
+        )
+        await store.async_remove()
     for key in ISSUES:
         ir.async_delete_issue(hass, DOMAIN, key)
 
@@ -143,20 +157,25 @@ async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
 async def _async_update_go2rtc(hass: HomeAssistant) -> None:
     """Write or check the streams of all doorbells together."""
     webrtc = hass.config_entries.async_entries("webrtc")
-    missing = await hass.async_add_executor_job(
-        go2rtc_config.ensure,
-        _config_file(hass),
-        {
-            entry.data[CONF_STREAM]: go2rtc_config.source(
-                entry.data[CONF_HOST], entry.data[CONF_GAIN]
-            )
-            for entry in hass.config_entries.async_entries(DOMAIN)
-        },
-        any(entry.data.get(CONF_URL) for entry in webrtc),
-    )
+    async with hass.data.setdefault(GO2RTC_LOCK, asyncio.Lock()):
+        store = _go2rtc_store(hass)
+        missing, written = await hass.async_add_executor_job(
+            go2rtc_config.ensure,
+            _config_file(hass),
+            {
+                entry.data[CONF_STREAM]: go2rtc_config.source(
+                    entry.data[CONF_HOST], entry.data[CONF_GAIN]
+                )
+                for entry in hass.config_entries.async_entries(DOMAIN)
+            },
+            any(entry.data.get(CONF_URL) for entry in webrtc),
+            (await store.async_load() or {}).get("hash"),
+        )
+        if written:
+            await store.async_save({"hash": written})
     _issue(hass, "webrtc_missing", not webrtc)
-    _issue(hass, "manual_config", bool(missing), {"line": "\n".join(missing or [])})
-    if missing is None:
+    _issue(hass, "manual_config", bool(missing), {"line": "\n".join(missing)})
+    if written:
         # not created again after the restart, so it disappears by itself
         _issue(hass, "restart_required", True)
 

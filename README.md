@@ -70,9 +70,9 @@ The Aqara G400 is said to use the same voice protocol, but we have not tested it
 
 If anything is missing, you will see it under *Settings > System > Repairs*.
 
-**You already have a `go2rtc.yaml`?** The integration never changes a file it did not make. Repairs then shows what you have to add.
+**You already have a `go2rtc.yaml`?** The integration never changes a file it did not make, and leaves its own file alone as soon as you or another integration changed it. Repairs then shows what you have to add.
 
-**What PorchCall adds to your configuration:** a copy of the card in `www/porchcall`, one dashboard resource, and `go2rtc.yaml` if you did not have one. All of it is removed when you remove the integration.
+**What PorchCall adds to your configuration:** one dashboard resource, and `go2rtc.yaml` if you did not have one. Both are removed when you remove the integration, except a `go2rtc.yaml` that was changed since. In that case, remove the PorchCall lines yourself.
 
 **External go2rtc or Frigate?** Not tested. Copy `talk.py` to a place where that go2rtc can read it, use that path in the line from Repairs, and make sure Python 3 and FFmpeg are available there.
 
@@ -144,7 +144,7 @@ The card uses the STUN and TURN servers that Home Assistant offers. With a TURN 
 ## If something is wrong
 
 - **Start with Test sound.** If you hear it at the door, the doorbell and the address are fine.
-- **The card shows "Configuration error" right after installing:** refresh the page once, or close the app completely and open it again. If you manage dashboard resources in YAML, the same can happen after a restart; add `/local/porchcall/porchcall-card.js` as a module there to prevent it.
+- **The card shows "Configuration error" right after installing, updating or restarting:** the dashboard was opened before the integration had started. Refresh the page once, or close the app completely and open it again.
 - **Your voice is distorted at the door:** lower the volume of the integration (*Reconfigure*) or the speaker volume in the Aqara app.
 - **"Doorbell not reachable":** open Repairs, check the address, and restart Home Assistant.
 - **You do not hear the visitor:** the button shows the reason in brackets. Check that the doorbell is on wired power. Check that the camera has sound in Home Assistant. On Android, turn up the volume during the call, because calls have their own volume, and check that the sound does not go to a Bluetooth device. With `show_level: true` the card shows whether sound of the visitor arrives.

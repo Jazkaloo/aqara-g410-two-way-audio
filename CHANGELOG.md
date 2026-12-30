@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.3
+
+Changes requested in the review for the Marketplace catalog:
+
+- The card is no longer copied to your `www` folder. PorchCall serves it itself, and the dashboard resource is moved by itself. You can delete the folder `www/porchcall` that an older version left behind
+- `go2rtc.yaml` is only updated or deleted while it is still exactly what PorchCall wrote. If you or another integration changed it, PorchCall leaves it alone and shows under Repairs what to add. A file made by version 0.3.2 or older also counts as changed, because it is not known what was written then
+
 ## 0.3.2
 
 First official release. Checked with a real doorbell.
