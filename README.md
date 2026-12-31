@@ -57,11 +57,11 @@ The Aqara G400 is said to use the same voice protocol, but we have not tested it
 
 1. **Camera.** Add the integration *Generic Camera* with the stream address of your doorbell: `rtsp://USER:PASSWORD@192.168.1.50:8554/ch1`. User name and password are in the Aqara app. This camera provides the sound of the visitor.
 2. **WebRTC Camera.** Install it from the Marketplace (*Settings > Marketplace*), and restart Home Assistant.
-3. **PorchCall.** Open it in the Marketplace with this button, download it and restart Home Assistant.
+3. **PorchCall.** Search for *PorchCall* in the Marketplace, or open it with this button. Download it and restart Home Assistant.
 
    [![Open in the Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=Jazkaloo&repository=aqara-g410-two-way-audio&category=integration)
 
-   Or do it by hand: in the Marketplace choose *Add from link*, and enter `https://github.com/Jazkaloo/aqara-g410-two-way-audio` with type *Integration*.
+   Not in the search results yet? Choose *Add from link* in the Marketplace, and enter `https://github.com/Jazkaloo/aqara-g410-two-way-audio` with type *Integration*.
 4. Go to *Settings > Devices & services > Add integration*, choose **PorchCall** and enter the IP address of the doorbell. Do you have more than one doorbell? Add the integration again for each of them.
 5. Press **Test sound** on the device page. You should hear two tones at the door.
 6. Add *WebRTC Camera* under *Devices & services* if you have not done that yet, and restart Home Assistant once more.
